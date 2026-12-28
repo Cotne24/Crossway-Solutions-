@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ka">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <meta name="description" content="Crossway Solutions გეგმავს საერთაშორისო საავტომობილო და საზღვაო გადაზიდვებს და ტვირთის სტატუსის შესახებ ინფორმაციას გაწვდით.">
+  <title>Crossway Solutions | საერთაშორისო გადაზიდვები</title>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      let savedTheme;
+      try { savedTheme = localStorage.getItem("crossway-theme"); } catch {}
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      root.dataset.theme = savedTheme === "dark" || (!savedTheme && prefersDark) ? "dark" : "light";
+
+      const navigation = performance.getEntriesByType("navigation")[0];
+      if (navigation?.type === "back_forward" || (location.hash && location.hash !== "#top")) return;
+
+      const loading = new AbortController();
+      const { signal } = loading;
+      const openedAt = performance.now();
+      const deadline = window.setTimeout(dismissLoader, 3000);
+      let revealTimer;
+
+      function dismissLoader() {
+        root.classList.remove("is-loading");
+        window.clearTimeout(deadline);
+        window.clearTimeout(revealTimer);
+        loading.abort();
+      }
+
+      root.classList.add("is-loading");
+      document.addEventListener("DOMContentLoaded", async () => {
+        const images = document.querySelectorAll(".site-loader img, .yard img[fetchpriority='high']");
+        await Promise.allSettled(Array.from(images, image => image.decode()));
+        if (!signal.aborted) {
+          const remaining = Math.max(0, 1200 - (performance.now() - openedAt));
+          revealTimer = window.setTimeout(dismissLoader, remaining);
+        }
+      }, { once: true, signal });
+
+      window.addEventListener("pointerdown", dismissLoader, { once: true, signal });
+      window.addEventListener("focusin", dismissLoader, { once: true, signal });
+      window.addEventListener("pagehide", dismissLoader, { once: true, signal });
+    })();
+  </script>
+  <link rel="preload" href="assets/noto-georgian.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="locales.js" defer></script>
+  <script src="header.js" defer></script>
+  <script src="coverage-map.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body id="top">
+  <div class="site-loader" hidden aria-hidden="true">
+    <div class="site-loader-content">
+      <img src="assets/crossway-logo.webp" width="1254" height="366" alt="" fetchpriority="high">
+      <div class="site-loader-track"></div>
+    </div>
+  </div>
+  <a class="skip-link" href="#main" data-copy="skip">მთავარ შინაარსზე გადასვლა</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="Crossway Solutions-ის მთავარი გვერდი" data-label="home">
+        <img src="assets/crossway-logo.webp" width="1254" height="366" alt="">
+      </a>
+      <nav class="navigation" aria-label="მთავარი მენიუ" data-label="navigation">
+        <details class="navigation-menu" open>
+          <summary class="navigation-toggle" aria-label="მენიუ" data-label="menu"><span class="menu-glyph" aria-hidden="true"></span></summary>
+          <ul class="navigation-panel">
+            <li>
+              <details class="services-menu">
+                <summary><span data-copy="navServices">მომსახურება</span><span class="icon services-chevron" aria-hidden="true">expand_more</span></summary>
+                <ul class="services-options">
+                  <li><a href="#road-freight" data-copy="navRoadFreight">სახმელეთო გადაზიდვები</a></li>
+                  <li><a href="#routes" data-copy="seaFreightTitle">საზღვაო გადაზიდვები</a></li>
+                  <li><a href="#how-we-work" data-copy="how">როგორ ვმუშაობთ</a></li>
+                </ul>
+              </details>
+            </li>
+            <li><a href="#coverage" data-copy="navCoverage">გადაზიდვის ქვეყნები</a></li>
+            <li><a href="#contact" data-copy="navContact">კონტაქტი</a></li>
+          </ul>
+        </details>
+      </nav>
+      <div class="header-actions">
+        <a class="button button-primary header-shipment" href="#shipment" aria-label="დაგეგმეთ გადაზიდვა" data-label="plan">
+          <span class="shipment-label-full" data-copy="plan">დაგეგმეთ გადაზიდვა</span>
+          <span class="shipment-label-compact" data-copy="navShipment">გადაზიდვა</span>
+        </a>
+        <details class="language-control" id="site-language">
+          <summary aria-labelledby="language-label language-current">
+            <span class="visually-hidden" id="language-label" data-copy="language">ენა</span>
+            <span class="language-flag" data-flag="ka" aria-hidden="true"></span>
+            <span id="language-current" lang="ka">ქართული</span>
+            <span class="icon language-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <ul class="language-options">
+            <li><a href="?lang=ka" lang="ka" hreflang="ka" aria-current="true"><span class="language-flag" data-flag="ka" aria-hidden="true"></span>ქართული</a></li>
+            <li><a href="?lang=en" lang="en" hreflang="en"><span class="language-flag" data-flag="en" aria-hidden="true"></span>English</a></li>
+            <li><a href="?lang=ru" lang="ru" hreflang="ru"><span class="language-flag" data-flag="ru" aria-hidden="true"></span>Русский</a></li>
+          </ul>
+        </details>
+        <button class="theme-toggle" id="site-theme" type="button" aria-label="მუქი რეჟიმი" aria-pressed="false" data-label="darkMode">
+          <span class="theme-glyph" aria-hidden="true"><span class="theme-moon"></span><span class="theme-sun"></span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="land-journey">
+      <section class="yard scene" id="road-freight" aria-labelledby="hero-title">
+        <div class="yard-stage scene-stage">
+          <div class="shell yard-layout">
+            <div class="yard-copy">
+              <div>
+                <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-copy="freightLogistics">საერთაშორისო ლოგისტიკა</span></p>
+                <h1 id="hero-title"><span data-copy="heroLine1">სახმელეთო</span><br><span data-copy="heroLine2">გადაზიდვები</span><span class="heading-punctuation" aria-hidden="true">.</span></h1>
+              </div>
+              <div class="yard-intro">
+                <p data-copy="heroDescription">თქვენი ტვირთისთვის ვგეგმავთ საერთაშორისო გადაზიდვას და გზაში მისი სტატუსის შესახებ ინფორმაციას გაწვდით.</p>
+                <a class="button button-primary" href="#shipment"><span data-copy="plan">დაგეგმეთ გადაზიდვა</span><span class="icon action-arrow" aria-hidden="true">arrow_outward</span></a>
+              </div>
+            </div>
+            <div class="yard-bottom">
+              <a class="scroll-link" href="#coverage"><span class="scroll-arrow" aria-hidden="true"><span class="icon">arrow_downward</span></span><span data-copy="scroll">გადაზიდვის ეტაპები</span></a>
+              <div class="motion-meter" aria-hidden="true"><span></span></div>
+            </div>
+          </div>
+
+          <div class="dock" aria-hidden="true">
+            <div class="dock-ground"></div>
+            <div class="dock-pile">
+              <img src="assets/reel-container.webp" alt="" class="pile-near">
+              <img src="assets/reel-container.webp" alt="" class="pile-far">
+            </div>
+            <div class="dock-loader">
+              <img class="loader-chassis" src="assets/reel-loader.webp" alt="" width="1400" height="638" fetchpriority="high">
+              <img class="loader-boom" src="assets/reel-loader.webp" alt="" width="1400" height="638" fetchpriority="high">
+            </div>
+            <div class="dock-load">
+              <img src="assets/reel-container.webp" alt="" fetchpriority="high">
+              <img class="dock-decal" src="assets/crossway-logo.webp" width="1254" height="366" alt="">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="road-scene scene" aria-labelledby="road-title">
+        <span class="scene-anchor coverage-anchor" id="coverage" aria-hidden="true"></span>
+        <span class="scene-anchor" id="how-we-work" aria-hidden="true"></span>
+        <div class="road-stage scene-stage">
+          <div class="road-graphics" aria-hidden="true">
+            <canvas class="road-art"></canvas>
+            <img class="overhead-truck" src="assets/reel-toptruck.webp" alt="" loading="lazy">
+          </div>
+          <section class="coverage-layout" aria-labelledby="coverage-title">
+            <div class="coverage-heading">
+              <h2 id="coverage-title" data-copy="coverageTitle">გადაზიდვის ქვეყნები</h2>
+              <div class="coverage-control">
+                <label class="visually-hidden" for="coverage-country" data-copy="coverageCountry">აირჩიეთ ქვეყანა</label>
+                <select id="coverage-country" data-label="coverageCountry">
+                  <option value="GE" data-copy="countryGE" selected>საქართველო</option>
+                  <option value="AZ" data-copy="countryAZ">აზერბაიჯანი</option>
+                  <option value="BY" data-copy="countryBY">ბელარუსი</option>
+                  <option value="DE" data-copy="countryDE">გერმანია</option>
+                  <option value="ES" data-copy="countryES">ესპანეთი</option>
+                  <option value="TR" data-copy="countryTR">თურქეთი</option>
+                  <option value="IT" data-copy="countryIT">იტალია</option>
+                  <option value="PL" data-copy="countryPL">პოლონეთი</option>
+                  <option value="RU" data-copy="countryRU">რუსეთი</option>
+                  <option value="AM" data-copy="countryAM">სომხეთი</option>
+                  <option value="KZ" data-copy="countryKZ">ყაზახეთი</option>
+                  <option value="CN" data-copy="countryCN">ჩინეთი</option>
+                </select>
+                <span class="icon" aria-hidden="true">expand_more</span>
+              </div>
+            </div>
+            <svg class="coverage-map" viewBox="0 0 960 418" aria-hidden="true" focusable="false">
+              <g class="coverage-shapes"></g>
+              <g class="coverage-leaders"></g>
+              <g class="coverage-pin">
+                <circle r="13"></circle>
+                <circle r="5"></circle>
+              </g>
+              <g class="coverage-flags"></g>
+            </svg>
+            <output class="visually-hidden coverage-status" aria-live="polite" for="coverage-country"></output>
+          </section>
+          <div class="shell road-layout">
+            <div class="road-intro">
+              <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-copy="how">როგორ ვმუშაობთ</span></p>
+              <h2 id="road-title"><span data-copy="roadLine1">ტვირთის გზა</span><br><span data-copy="roadLine2">ჩაბარებამდე</span></h2>
+            </div>
+            <ol class="milestones" role="list">
+              <li>
+                <span class="milestone-number" aria-hidden="true">01</span>
+                <div><h3 data-copy="requestHeading">მოთხოვნის მიღება</h3><p data-copy="requestBody">ვეცნობით ტვირთის მონაცემებს, მარშრუტსა და სასურველ ვადებს.</p></div>
+              </li>
+              <li>
+                <span class="milestone-number" aria-hidden="true">02</span>
+                <div><h3 data-copy="termsHeading">პირობების შეთანხმება</h3><p data-copy="termsBody">პარტნიორ გადამზიდთან ვათანხმებთ გადაზიდვის პირობებს.</p></div>
+              </li>
+              <li>
+                <span class="milestone-number" aria-hidden="true">03</span>
+                <div><h3 data-copy="trackHeading">გადაზიდვის მონიტორინგი</h3><p data-copy="trackBody">თვალს ვადევნებთ ტვირთის მოძრაობას და გაცნობებთ მის სტატუსს.</p></div>
+              </li>
+              <li>
+                <span class="milestone-number" aria-hidden="true">04</span>
+                <div><h3 data-copy="deliveryHeading">ტვირთის ჩაბარება</h3><p data-copy="deliveryBody">პარტნიორი გადამზიდი ტვირთს მიმღებს შეთანხმებულ ადგილზე აბარებს.</p></div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <div class="journey-rig" aria-hidden="true">
+        <div class="journey-rig-side">
+          <img class="rig-chassis" src="assets/crossway-truck.webp" width="1600" height="319" alt="" fetchpriority="high">
+          <div class="rig-load">
+            <img src="assets/reel-container.webp" alt="">
+            <img class="dock-decal" src="assets/crossway-logo.webp" width="1254" height="366" alt="">
+          </div>
+        </div>
+        <img class="journey-rig-top" src="assets/reel-toptruck.webp" width="157" height="710" alt="" decoding="async">
+      </div>
+    </div>
+
+    <section class="ocean-scene scene" aria-labelledby="routes-title">
+      <span class="scene-anchor" id="routes" aria-hidden="true"></span>
+      <div class="ocean-stage scene-stage">
+        <div class="ocean-surface" aria-hidden="true">
+          <img class="ocean-image" src="assets/reel-ocean.webp" alt="" loading="lazy">
+          <div class="ocean-shade"></div>
+        </div>
+        <div class="shell ocean-layout">
+          <div class="ocean-heading">
+            <h2 id="routes-title" data-copy="seaFreightTitle">საზღვაო გადაზიდვები</h2>
+          </div>
+          <div class="route-grid">
+            <article class="route-fact">
+              <h3><strong lang="en">FCL</strong> <span data-copy="seaFclTitle">სრული კონტეინერი</span></h3>
+              <p data-copy="seaFclBody">კონტეინერი მთლიანად თქვენი ტვირთისთვის არის გამოყოფილი.</p>
+            </article>
+            <article class="route-fact">
+              <h3><strong lang="en">LCL</strong> <span data-copy="seaLclTitle">გაზიარებული კონტეინერი</span></h3>
+              <p data-copy="seaLclBody">მცირე მოცულობის ტვირთი სხვა გზავნილებთან ერთად ერთ კონტეინერში თავსდება.</p>
+            </article>
+            <article class="route-fact">
+              <h3 data-copy="seaRouteTitle">მარშრუტი და ვადები</h3>
+              <p data-copy="seaRouteBody">მოგვაწოდეთ გამგზავრებისა და დანიშნულების პორტები, ტვირთის მონაცემები და სასურველი ვადები.</p>
+            </article>
+            <article class="route-fact">
+              <h3 data-copy="seaStatusTitle">ტვირთის სტატუსი</h3>
+              <p data-copy="seaStatusBody">ტვირთს გზაში ვაკვირდებით და მის სტატუსზე განახლებებს გაწვდით.</p>
+            </article>
+          </div>
+        </div>
+        <div class="sky-scene" aria-hidden="true">
+          <img class="flight-backdrop" src="assets/journey-flight-sky.webp" alt="" fetchpriority="low" decoding="async">
+          <div class="flight-track">
+            <img class="flight-aircraft" src="assets/journey-aircraft.webp" width="1050" height="984" alt="" fetchpriority="low" decoding="async">
+          </div>
+        </div>
+        <img class="cloud-bank" src="assets/journey-cloud-bank.webp" alt="" fetchpriority="low" decoding="async">
+      </div>
+    </section>
+
+    <section class="shipment section-pad" id="shipment" aria-labelledby="shipment-title">
+      <div class="shell shipment-grid">
+        <div class="shipment-copy" data-reveal>
+          <h2 id="shipment-title"><span data-copy="shipmentLine1">გადაზიდვის</span><br><span data-copy="shipmentLine2">დაგეგმვა</span></h2>
+          <p data-copy="shipmentDescription">მიუთითეთ მარშრუტი და მოკლედ აღწერეთ ტვირთი. შემდეგ ჩამოტვირთეთ შევსებული ინფორმაცია და გაუზიარეთ ჩვენს გუნდს.</p>
+          <div class="contact" id="contact">
+            <span class="contact-icon" aria-hidden="true"><span class="icon">phone</span></span>
+            <div>
+              <h3 data-copy="contactHeading">დაგვიკავშირდით</h3>
+              <div class="contact-numbers">
+                <a href="tel:+995596101024">+995 596 101 024</a>
+                <a href="tel:+995555308060">+995 555 308 060</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <form class="shipment-form" id="shipment-form" method="post" data-reveal>
+          <div class="form-row">
+            <label><span data-copy="pickup">აღების ადგილი</span>
+              <input name="pickup" type="text" placeholder="ქალაქი და ქვეყანა" data-placeholder="cityHint" autocomplete="off" maxlength="140" required>
+            </label>
+            <label><span data-copy="delivery">ჩაბარების ადგილი</span>
+              <input name="delivery" type="text" placeholder="ქალაქი და ქვეყანა" data-placeholder="cityHint" autocomplete="off" maxlength="140" required>
+            </label>
+          </div>
+          <label><span data-copy="cargo">რას გზავნით?</span>
+            <textarea name="cargo" rows="3" placeholder="მაგ. კერამიკული ფილები, 21 ტონა" data-placeholder="cargoHint" maxlength="1500" required></textarea>
+          </label>
+          <details class="shipment-options">
+            <summary><span data-copy="shipmentExtra">თარიღისა და საკონტაქტო მონაცემების დამატება</span><span class="icon" aria-hidden="true">expand_more</span></summary>
+            <div class="shipment-option-fields">
+              <label><span data-copy="timing">სასურველი თარიღი</span>
+                <input name="timing" type="text" placeholder="მაგ. 15 ივნისი" data-placeholder="timingHint" maxlength="140">
+              </label>
+              <label><span data-copy="contactDetail">ელფოსტა ან ტელეფონი</span>
+                <input name="contact" type="text" maxlength="160">
+              </label>
+            </div>
+          </details>
+          <button class="button button-light" type="submit"><span data-copy="download">მონაცემების ჩამოტვირთვა</span><span class="icon download-icon" aria-hidden="true">download</span></button>
+          <p class="form-status" id="form-status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="#top" aria-label="Crossway Solutions-ის მთავარი გვერდი" data-label="home">
+        <img src="assets/crossway-logo.webp" width="1254" height="366" alt="">
+      </a>
+      <small>© Crossway Solutions</small>
+      <a class="back-link" href="#top"><span data-copy="back">გვერდის დასაწყისში</span><span class="icon action-arrow" aria-hidden="true">arrow_upward</span></a>
+    </div>
+  </footer>
+</body>
+</html>
