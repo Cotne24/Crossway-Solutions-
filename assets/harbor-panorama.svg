@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3800" height="500" viewBox="-300 0 3800 500">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      #glow stop { stop-color: #a5dcff; stop-opacity: .38; }
+      #glow stop:nth-child(2) { stop-opacity: .13; }
+      #glow stop:last-child { stop-opacity: 0; }
+      #morning stop { stop-color: #fffcdf; }
+      #morning stop:last-child { stop-color: #ffd18b; }
+      #clouds { opacity: .26; }
+      #tern { fill: #92bcc9; }
+      #peaks stop { stop-color: #476c8a; }
+      #peaks stop:last-child { stop-color: #7396a8; }
+      #ridge stop { stop-color: #305975; }
+      #ridge stop:last-child { stop-color: #547988; }
+      #foothills stop { stop-color: #193e59; }
+      #foothills stop:last-child { stop-color: #345d70; }
+      #sea stop { stop-color: #4d8397; }
+      #sea stop:last-child { stop-color: #1e455c; }
+      .snow { fill: #a2c8d8; }
+      .ice { fill: #6f9db8; }
+      .far { fill: #6084a0; }
+      .face { fill: #416882; }
+      .slope { fill: #3b657c; }
+      .coast { fill: #295165; }
+      .buildings { fill: #1e4055; }
+      .cranes { color: #102d43; }
+      .stacks { color: #173449; }
+      .quay { fill: #1e4052; }
+      .ripples { opacity: .35; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="morning" x2="0" y2="1">
+      <stop stop-color="#ffeda9"/>
+      <stop offset=".5" stop-color="#ffce74"/>
+      <stop offset="1" stop-color="#ffa960"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset=".31" stop-color="#fff2bc" stop-opacity=".9"/>
+      <stop offset=".68" stop-color="#fff2d1" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#fff2d1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="peaks" x2="0" y2="1">
+      <stop stop-color="#8db9ce"/>
+      <stop offset="1" stop-color="#ecf5f3"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2="0" y2="1">
+      <stop stop-color="#719eb4"/>
+      <stop offset="1" stop-color="#c2e1e3"/>
+    </linearGradient>
+    <linearGradient id="foothills" x2="0" y2="1">
+      <stop stop-color="#658fa3"/>
+      <stop offset=".95" stop-color="#a0ced1"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#d4edeb"/>
+      <stop offset="1" stop-color="#80b9c2"/>
+    </linearGradient>
+    <path id="tern" d="M0 1q7-1 13 4Q17-2 26-3 16 0 13 9 8 3 0 1" fill="#467988"/>
+    <g id="gantry" fill="currentColor">
+      <path d="M-4 0l29-100h10L8 0zm67 0L39-100h10L76 0zM-10 0v-9H14v9zm67 0v-9h25v9zM12-58h48v5H12zM18-78h37v5H18z"/>
+      <path d="M-105-105H87v6h-192zm127-5h36v15H22zm42-5h20v16H64zM27-105v-67h6v67zm8 0l-7-63h3l9 63z"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.7" d="M-104-105l134-65 49 65m-151 0 102-65 23 65M-68-99v48m16-48v48M6-9l42-64m17 64L21-73"/>
+      <path d="M-82-52h45v16h-45zm6-47h32v6h-32z"/>
+    </g>
+    <g id="containers" fill="currentColor">
+      <path d="M0 0v-11h45V0zm47 0v-11h45V0zm47 0v-11h45V0zM7-13v-11h45v11zm47 0v-11h45v11zm47 0v-11h45v11zm-86-13v-11h45v11zm47 0v-11h45v11z"/>
+    </g>
+    <g id="range">
+      <path fill="url(#peaks)" d="M0 200l71-8 57 18 28-6 73 24 58-18 62 4 101-46 41 12 28-7 56 17 21-8 93 40 33-2 77-20v160H0z"/>
+      <path fill="url(#ridge)" d="M0 290l112-56 30 10 75-39 18 4 61-34 38 22 11-1 55 45 12-3 39 25 87-18 89-36 39 9 49-49 14 2 45-26 26 10v206H0z"/>
+      <path class="snow" fill="#edf7f9" d="M127 250l90-45 18 4 61-34 38 22 11-1 55 45-38-17-21-16 4 10-34-19-16-16-6 18-16-5-35 22-16-4z"/>
+      <path fill="url(#foothills)" d="M0 265l125 17 61-15 112 37 86-19 223-2 125-53 68 14v116H0z"/>
+    </g>
+  </defs>
+
+  <!-- Sunrise above the pass -->
+  <circle cx="1730" cy="157" r="156" fill="url(#glow)"/>
+  <circle cx="1730" cy="157" r="78" fill="url(#morning)"/>
+  <g id="clouds" fill="#fff" opacity=".8">
+    <path d="M1118 136l80-6 11-4 21-2q20-19 43-3 17-5 27 6l90 5-45 2z"/>
+    <path d="M1509 133l62-5 24-1q10-9 24-6 18-20 43 1l16 1 12 5 72 5-115 2z"/>
+    <path d="M1765 82l72-4 16-6q11-10 27-5 14-20 42-8l14 8q17-3 24 6l115 9zM773 127l159-6q14-14 34-9 20-24 47 3l31 2 116 10zM1977 149l164-7q37-28 65-3l14-1 15 5 128 6z"/>
+  </g>
+  <use href="#tern" transform="translate(1539 79) rotate(-9) scale(.86)"/>
+  <use href="#tern" transform="translate(1507 92) rotate(4) scale(.58)"/>
+  <use href="#tern" transform="translate(1570 99) rotate(8) scale(.64)"/>
+
+  <!-- Snow line, lit faces and shaded slopes -->
+  <use href="#range" x="-300"/>
+  <use href="#range" transform="translate(3500 0) scale(-1 1)"/>
+  <path class="far" fill="#c0dce2" d="M450 179l158 59 173-35 160 26 111-58 76 24 127-21 105 40 68-10 70-23 37 5 66-31 13 6 22-6 48 32 49-10 20 9 87-39 10 6 38-21 42 16 67 55 92 16 52-29 43 10 73-42 9 4 35-16 122 70 117-36 140 49 75-22 146 31 94-32 90 22V366H450z"/>
+  <path fill="url(#peaks)" d="M450 233l87-10 79 3 52-35 28-6 91 37 73-14 83-63 23 3 23-13 55 34 26 9 79 43 38-7 33 8 59-29 21-5 79-44 19 6 28-9 29-21 17 6 21 19 10-1 24 23 24 7 42 29 24 1 19 9 64-19 12-9 25 9 53-19 51-16 48-21 14 8 55 5 97 56 123-32 113 35 74-27 27 4 66-26 49-42 27 5 69 34 74 23 47-8 85 12V361H450z"/>
+  <path class="face" fill="#8fb9c9" d="M1200 221l19-15 60-13 21-5 79-44 19 6 28-9 29-21-21 34-9 28-24-3-38 32-26 3-50 35z"/>
+  <path class="far" fill="#b9d8df" d="M1455 120l17 6 21 19 10-1 24 23 24 7 42 29 47 21-107-21-72-57-24 30z"/>
+  <path class="snow" fill="#f7fcff" d="M1300 188l79-44 19 6 28-9 29-21 17 6 21 19 10-1 24 23 24 7 42 29-53-24-18-3-21-18 6 17-31-26-19-20-6 21-15 6-23 26 11-20-23 5 8-11-15 3-15-8-16 18-15-1z"/>
+  <path class="ice" fill="#d8ebf3" d="M1300 188l79-44-16 15-43 24zm98-38 28-9 29-21-14 20-17 9-9 10zm57-30 17 6 21 19-28-15-6 8z"/>
+  <path class="snow" fill="#f3fbfe" d="M856 210l87-65 23 3 23-13 55 34 26 9 47 27-76-30-45-24 13 23-25-24-42 13 7-10zm934-37 58-26 10 6 38-21 42 16 39 32-48-25 2 10-34-25-19 24 1-13-17 13-12-10z"/>
+  <path fill="url(#ridge)" d="M440 237l125 12 170-46 64 21 21-9 77 44 123-23 47-29 81-19 109 57 51-4 64-33 44-5 56-14 87 31 54 26 66-8 30 4 58-28 58-5 79-39 116 64 95 7 92-41 81 14 89 37 80-6 112-44 72 23 63 33 126-13 59 7V363H440z"/>
+  <path class="slope" fill="#91b9c7" d="M1257 245l51-4 64-33 44-5 56-14-39 20-20 21-61 21-107 24zm475 18 49-31 39-5 43-22 41-35-79 39-58 5-58 28z"/>
+  <path fill="url(#foothills)" d="M450 242l114-8 92 18 60-4 90 28 136-47 67 3 57 23 83-16 33 6 53 24 66 10 76-15 88-3 98 21 50 17 91-34 59-5 64-20 45-13 73 25 39 8 26 12 46-5 62-10 72-27 127 48 142-27 97 25 111-51 112 26v117H450z"/>
+  <path class="coast" fill="#afd5d7" d="M-300 308l662 20 316-31 294 15 59-4 72-18 164 40 76-17 52-15 37-3 113 24 17 6 124-25 52 2 55-15 74-7 184 35 190-12 249 13 452-22 558 21v58H-300z"/>
+
+  <!-- Distant quays, water and reflections -->
+  <path class="buildings" fill="#81aeb8" d="M-300 355h1080v-9h38v-18h46v18h120v-9h98v-22h73v20h65v7h142v-9h23v10h34v-18l26-12 28 12v17h23v-10h27v14h102v-18h26v-26h8v26h49v13h15v-7h108v14h40v-21h70v16h136v-9h154v-20h44v22h79v-8h120v9h876v25H-300z"/>
+  <g class="cranes" color="#588e9e">
+    <use href="#gantry" transform="translate(859 349) scale(-1.05 1.05)"/>
+    <use href="#gantry" transform="translate(952 351) scale(-.73 .73)"/>
+    <use href="#gantry" transform="translate(1356 352) scale(-.64 .64)"/>
+    <use href="#gantry" transform="translate(1842 352) scale(.86)"/>
+    <use href="#gantry" transform="translate(1918 349) scale(.54)"/>
+    <use href="#gantry" transform="translate(2310 352) scale(1.15)"/>
+    <use href="#gantry" transform="translate(2420 350) scale(.76)"/>
+  </g>
+  <path fill="url(#sea)" d="M-300 351h3800v149H-300z"/>
+  <g class="ripples" fill="#fff" opacity=".78">
+    <path d="M987 357h368l-33 3h-189l-85 2zm472 3h214l-54 3h-124zm202 10h144l-14 3h-101zm-456 16h238l-63 4h-102zm321 17h180l-69 3h-82zm342-45h355l-42 4h-206z"/>
+    <path fill="#fff1c8" d="M1652 353h164l-97 4zm15 10h116l-18 2h-79zm29 14h78l-27 4zm26 13h44l-40 3z"/>
+  </g>
+  <g class="stacks" color="#78a8b3">
+    <use href="#containers" x="651" y="443"/><use href="#containers" x="799" y="443"/>
+    <use href="#containers" x="947" y="443"/><use href="#containers" x="1282" y="443"/>
+    <use href="#containers" x="1809" y="443"/><use href="#containers" x="1957" y="443"/>
+    <use href="#containers" x="2105" y="443"/><use href="#containers" x="2253" y="443"/>
+  </g>
+  <path class="quay" fill="#8dbac1" d="M-300 443h3800v57H-300z"/>
+</svg>

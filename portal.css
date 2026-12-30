@@ -17,20 +17,18 @@
   box-shadow: 0 1px 0 #71999942;
 }
 .yard-stage {
-  background: linear-gradient(var(--paper) 8%, #d8f0f3 56%, #e2f2ee 83%);
+  background: linear-gradient(var(--paper) 8%, #e2f4f6 42%, #c8e8ef 64%, #f8f0df 83%);
 }
 .horizon {
   position: absolute;
   inset: auto 0 92px;
-  height: min(55%, 37vw);
-  background: url(assets/port.svg) center bottom / 100% 100% no-repeat;
+  /* Size the panorama by height and crop its sides, keeping the sun circular. */
+  height: clamp(16vw, 75% - 140px, 41vw);
+  background: url(assets/harbor-panorama.svg) calc(50% + 8vw) bottom / auto 100% no-repeat;
   pointer-events: none;
 }
 [data-theme="dark"] .yard-stage {
-  background: linear-gradient(var(--paper), #204557 78%, #172c45);
-}
-[data-theme="dark"] .horizon {
-  filter: brightness(0.47) saturate(0.78) hue-rotate(18deg);
+  background: linear-gradient(var(--paper) 16%, #1b3852 51%, #487290 74%, #203a53);
 }
 .dock-ground {
   background: var(--paper);
@@ -163,9 +161,9 @@ html[lang="ka"] #hero-title {
     --scene-height: calc(440px + 66vw);
   }
   .horizon {
-    height: min(54%, calc(100% - 346px));
-    background-size: calc(3 * min(var(--scene-height) * .54, var(--scene-height) - 346px)) 100%;
-    background-position: 57% bottom;
+    bottom: 100px;
+    height: min(76vw, calc(100% - 404px));
+    background-position: center bottom;
   }
   html[lang="ru"] #hero-title {
     font-size: 11.4vw;
@@ -307,9 +305,6 @@ html[lang="ru"] #hero-title {
   }
 }
 @media (max-width: 700px) {
-  .horizon {
-    bottom: 100px;
-  }
   .yard-stage {
     background-color: var(--paper);
   }
