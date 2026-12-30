@@ -556,17 +556,13 @@ p, h1, h2, h3, figure, dl, dd { margin: 0; }
   transform: translate3d(var(--rig-x, 0px), var(--rig-y, 0px), 0);
 }
 
-.journey-rig-side, .journey-rig-top {
+.journey-rig-side {
   position: absolute;
   top: 0;
   left: 0;
   max-width: none;
-}
-
-.journey-rig-side {
   width: var(--rig-length, 0px);
-  opacity: var(--rig-side, 1);
-  transform: translate(-50%, -50%) rotate(var(--rig-tilt, 0deg));
+  transform: translate(-50%, -50%);
   filter: drop-shadow(1px 7px 5px #09142536);
 }
 
@@ -580,13 +576,6 @@ p, h1, h2, h3, figure, dl, dd { margin: 0; }
   inset: auto auto 29% 0;
   width: 73.5%;
   opacity: var(--rig-load, 0);
-}
-
-.journey-rig-top {
-  width: var(--rig-top-width, 0px);
-  opacity: var(--rig-top, 0);
-  transform: translate(-50%, -50%) rotate(var(--rig-heading, 0rad));
-  filter: drop-shadow(4px 7px 5px #08112280);
 }
 
 .scene-stage {
@@ -854,7 +843,7 @@ h2 { font-size: clamp(58px, 7.6vw, 115px); }
 
 .road-art { display: none; }
 .motion-on .road-art { display: block; }
-.motion-on .overhead-truck, .country-step, .country-marker { display: none; }
+.country-step, .country-marker { display: none; }
 
 .coverage-layout {
   position: relative;
@@ -1556,8 +1545,17 @@ html:not(.motion-on) .road-graphics::before {
   position: absolute;
   left: 60%;
   top: 75%;
-  width: 22px;
-  transform: translate(-50%, -50%) rotate(-90deg);
+  width: 26px;
+  translate: -50% -50%;
+  transform: rotate(-90deg);
+}
+.motion-on .overhead-truck {
+  top: 0;
+  left: 0;
+  width: var(--truck-width, 0px);
+  opacity: var(--truck-opacity, 0);
+  transform: translate3d(var(--truck-x), var(--truck-y), 0) rotate(var(--truck-angle));
+  filter: drop-shadow(4px 7px 5px #08112280);
 }
 html:not(.motion-on) #how-we-work { order: 2; position: static; }
 html:not(.motion-on) .road-layout { order: 3; column-gap: 6%; padding-block: clamp(32px, 6vw, 72px); }
@@ -1679,8 +1677,8 @@ html:not(.motion-on) .ocean-shade { background: linear-gradient(#06152da8, #0615
   animation: drive 7.6s linear -2.4s infinite var(--play, paused);
 }
 @keyframes drive {
-  from { transform: translate(-68px, -50%) rotate(-90deg); }
-  to { transform: translate(calc(100vw + 46px), -50%) rotate(-90deg); }
+  from { transform: translateX(-66px) rotate(-90deg); }
+  to { transform: translateX(calc(100vw + 66px)) rotate(-90deg); }
 }
 .mobile-motion .ocean-image { animation: sail 19.5s linear -6.5s infinite var(--play, paused); }
 @keyframes sail {

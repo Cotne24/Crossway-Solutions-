@@ -2,7 +2,6 @@
 const desktopMotion = window.matchMedia("(min-width: 961px) and (pointer: fine)");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const header = document.querySelector(".site-header");
-const land = document.querySelector(".land-journey");
 const yard = document.querySelector(".yard");
 const road = document.querySelector(".road-scene");
 const ocean = document.querySelector(".ocean-scene");
@@ -10,7 +9,7 @@ const dock = document.querySelector(".dock");
 const dockPile = dock.querySelector(".dock-pile");
 const loader = dock.querySelector(".dock-loader");
 const cargoImage = document.querySelector(".dock-load img");
-const rig = document.querySelector(".journey-rig");
+const roadTruck = document.querySelector(".overhead-truck");
 const roadArt = document.querySelector(".road-art");
 const roadContext = roadArt.getContext("2d");
 const revealItems = document.querySelectorAll("[data-reveal]");
@@ -39,7 +38,7 @@ function setValues(element, values) {
 }
 
 function renderYard(frame, dockBox) {
-  const { progress, top } = frame;
+  const { progress } = frame;
   const { width, left, bottom, depth, cargoAspect, loaderStart } = dockBox;
   const cargoWidth = width * 0.33075;
   const cargoHeight = cargoWidth * cargoAspect;
@@ -83,14 +82,12 @@ function renderYard(frame, dockBox) {
     "--cargo-y": px(cargoShift),
     "--cargo-tilt": `${sway * 0.85}deg`,
     "--loose-load": loaded ? 0 : 1,
+    "--rig-x": px(left + truckX + length / 2),
+    "--rig-y": px(bottom - length * 319 / 3200),
+    "--rig-length": px(length),
+    "--rig-opacity": ease(0.08, 0.18, progress),
+    "--rig-load": loaded ? 1 : 0,
   });
-
-  return {
-    x: left + truckX + width * 0.225,
-    y: top + bottom - length * 319 / 3200,
-    length,
-    loaded,
-  };
 }
 
 let lastRoadFrame = "";
@@ -113,12 +110,15 @@ function distanceAlongSegment(progress, start, end, length, entrySpeed, exitSpee
 }
 
 function renderRoad(frame, ratio, arrival) {
-  const { progress, width, height, top, inset } = frame;
+  const { progress, width, height, inset } = frame;
   const visibleHeight = height - inset;
   const roadWidth = Math.min(width * 0.143, visibleHeight * 0.24);
-  const length = Math.min(visibleHeight * 0.236, roadWidth * 1.5, 254);
-  const radius = Math.max(length * 0.9, roadWidth * 0.8);
-  const laneOffset = roadWidth * 0.25;
+  // Size the overhead truck by its lane, keeping the original image proportions.
+  const truckWidth = roadWidth * 0.34;
+  const length = truckWidth * 710 / 157;
+  // Leave room for the long trailer's outside corners to clear the divider.
+  const radius = roadWidth * 2.5;
+  const laneOffset = roadWidth * 0.295;
   const laneRadius = radius - laneOffset;
   const entryCenter = width * 0.88;
   const truckStart = -length * 0.52;
@@ -132,21 +132,24 @@ function renderRoad(frame, ratio, arrival) {
   const straightSpeed = straightLength / (1 - turnEnd);
   const entrySpeed = Math.min(approachSpeed, bendSpeed);
   const exitSpeed = Math.min(bendSpeed, straightSpeed);
-  const beforeTurn = distanceAlongSegment(progress, 0, approachEnd, approachLength, approachSpeed * 0.65, entrySpeed);
+  const beforeTurn = distanceAlongSegment(progress, 0, approachEnd, approachLength, approachSpeed * 1.15, entrySpeed);
   const bendTravel = distanceAlongSegment(progress, approachEnd, turnEnd, bendLength, entrySpeed, exitSpeed);
   const afterTurn = distanceAlongSegment(progress, turnEnd, 1, straightLength, exitSpeed, straightSpeed * 0.75);
   const turnAngle = bendTravel / bendLength * Math.PI / 2;
   const verticalTravel = laneRadius * (1 - Math.cos(turnAngle)) + afterTurn;
-  const pan = glide(0.34, 0.74, progress);
+  const pan = glide(0.31, 0.70, progress);
   const center = mix(entryCenter, width * 0.5, pan);
   const openingY = visibleHeight * 0.17;
   const cameraLift = openingY + radius + roadWidth * 0.52;
   const roadY = inset + openingY - cameraLift * ease(0, cameraLift * 1.6, verticalTravel);
-  const turnX = center - radius;
-  const turnY = roadY + radius;
+  // Open the bend as the map fades, before the truck starts turning.
+  const mapOut = ease(0.24, approachEnd, progress);
+  const visibleRadius = mix(roadWidth, radius, mapOut);
+  const turnX = center - visibleRadius;
+  const turnY = roadY + visibleRadius;
   const roadOpacity = ease(0.08, 0.88, arrival);
   // The truck moves independently. Repaint the road only when the view changes.
-  const frameKey = [width, height, ratio, center, roadY, radius, roadWidth, roadOpacity, roadPalette.fill, roadPalette.divider].join(":");
+  const frameKey = [width, height, ratio, center, roadY, visibleRadius, roadWidth, roadOpacity, roadPalette.fill, roadPalette.divider].join(":");
 
   if (frameKey !== lastRoadFrame) {
     lastRoadFrame = frameKey;
@@ -162,7 +165,7 @@ function renderRoad(frame, ratio, arrival) {
     roadContext.beginPath();
     roadContext.moveTo(Math.min(-width * 0.12, turnX - approachLength), roadY);
     roadContext.lineTo(turnX, roadY);
-    roadContext.arc(turnX, turnY, radius, -Math.PI / 2, 0);
+    roadContext.arc(turnX, turnY, visibleRadius, -Math.PI / 2, 0);
     roadContext.lineTo(center, height + roadWidth);
     roadContext.lineJoin = "round";
     roadContext.setLineDash([]);
@@ -177,9 +180,8 @@ function renderRoad(frame, ratio, arrival) {
   }
 
   const mapIn = glide(0.2, 0.94, arrival);
-  const mapOut = ease(0.31, 0.50, progress);
   const mapOpacity = mapIn * (1 - mapOut);
-  const copy = ease(0.50, 0.72, progress);
+  const copy = ease(0.58, 0.72, progress);
   const readingOffset = Math.max(0, inset - 35) * (1 - glide(0.74, 0.98, progress));
   const mapClearance = roadWidth * 0.5 + 22;
 
@@ -194,36 +196,13 @@ function renderRoad(frame, ratio, arrival) {
     "--coverage-visibility": mapOpacity > 0.02 ? "visible" : "hidden",
   });
 
-  return {
-    x: turnX - approachLength + beforeTurn + laneRadius * Math.sin(turnAngle),
-    y: top + roadY + laneOffset + verticalTravel,
-    angle: turnAngle - Math.PI / 2,
-    length,
-  };
-}
-
-function renderLandTruck(yardFrame, roadFrame, measurements) {
-  const { viewport, landTop, dockBox, ratio } = measurements;
-  const dockPose = renderYard(yardFrame, dockBox);
-  const approachTop = Math.min(viewport * 0.82, yardFrame.height - 4);
-  const roadEntry = clamp((approachTop - roadFrame.boundsTop) / (approachTop - roadFrame.stickyTop));
-  const roadPose = renderRoad(roadFrame, ratio, roadEntry);
-  // Both views are offscreen at the cut from the yard exit to the left road entrance.
-  const onRoad = roadEntry === 1;
-  const { x, y, length } = onRoad ? roadPose : dockPose;
-  const angle = onRoad ? roadPose.angle : -Math.PI / 2;
-
-  setValues(rig, {
-    "--rig-x": px(x),
-    "--rig-y": px(y - landTop),
-    "--rig-length": px(length),
-    "--rig-top-width": px(length * 157 / 710),
-    "--rig-opacity": ease(0.08, 0.18, yardFrame.progress) * (1 - ease(0.88, 1, roadFrame.progress)),
-    "--rig-load": dockPose.loaded ? 1 : 0,
-    "--rig-side": onRoad ? 0 : 1,
-    "--rig-top": onRoad ? 1 : 0,
-    "--rig-heading": `${angle}rad`,
-    "--rig-tilt": `${angle + Math.PI / 2}rad`,
+  // Use the same local coordinates as the canvas, independent of page scrolling.
+  setValues(roadTruck, {
+    "--truck-x": px(center - radius - approachLength + beforeTurn + laneRadius * Math.sin(turnAngle)),
+    "--truck-y": px(roadY + laneOffset + verticalTravel),
+    "--truck-width": px(truckWidth),
+    "--truck-angle": `${turnAngle - Math.PI / 2}rad`,
+    "--truck-opacity": 1 - ease(0.88, 1, progress),
   });
 }
 
@@ -331,8 +310,6 @@ function updateMotion(time) {
   });
 
   const measurements = {
-    viewport,
-    landTop: land.getBoundingClientRect().top,
     dockBox: {
       width: dock.clientWidth,
       left: dock.offsetLeft,
@@ -349,7 +326,10 @@ function updateMotion(time) {
   const recoloringRoad = roadInView && document.documentElement.classList.contains("theme-changing");
   if (recoloringRoad) roadPalette = readRoadPalette();
 
-  renderLandTruck(yardFrame, roadFrame, measurements);
+  const approachTop = Math.min(viewport * 0.82, yardFrame.height - 4);
+  const roadEntry = clamp((approachTop - roadFrame.boundsTop) / (approachTop - roadFrame.stickyTop));
+  renderYard(yardFrame, measurements.dockBox);
+  renderRoad(roadFrame, measurements.ratio, roadEntry);
   renderOcean(oceanFrame, viewport);
 
   if (displayScroll !== targetScroll || recoloringRoad) requestFrame();
@@ -414,7 +394,7 @@ function syncMotionPreference() {
     displayScroll = null;
     displayVelocity = 0;
     lastRoadFrame = "";
-    for (const element of [yard, road, ocean, rig]) {
+    for (const element of [yard, road, ocean, roadTruck]) {
       element.removeAttribute("style");
     }
   }
