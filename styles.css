@@ -1370,7 +1370,6 @@ html[lang="ru"] .shipment-copy h2 { font-size: clamp(46px, 5vw, 90px); }
   .route-fact { padding-top: 11px; }
   .route-fact p { font-size: 13px; }
   .ocean-shade { background: linear-gradient(180deg, #06152d9e, #06152d76 40%, #06152da0); }
-  .flight-aircraft { width: min(67vw, 455px); }
   .shipment-grid { grid-template-columns: 1fr; gap: 29px; }
   .shipment-form :is(input, textarea) { font-size: 16px; }
   .shipment-copy h2 { font-size: clamp(45px, 10.8vw, 74px); }
@@ -1525,10 +1524,14 @@ html:not(.motion-on) .road-layout { order: 3; column-gap: 6%; padding-block: cla
 html:not(.motion-on) .road-intro { padding: 0; }
 html:not(.motion-on) .milestones p { max-width: none; }
 
-/* The sky has its own space below the ocean on unpinned pages. */
-html:not(.motion-on) .ocean-stage { --sky-height: clamp(180px, 49vw, 360px); min-height: 0; }
-html:not(.motion-on) .sky-scene { height: var(--sky-height); }
-html:not(.motion-on) .ocean-surface { bottom: var(--sky-height); background-size: max(290%, 1450px) auto; }
+/* Only the desktop layout includes the flight, even with reduced motion. */
+html:not(.motion-on) .ocean-stage { min-height: 0; }
+html:not(.motion-on) .sky-scene { display: none; }
+html:not(.motion-on) .ocean-surface { background-size: max(290%, 1450px) auto; }
+@media (min-width: 961px) and (pointer: fine) {
+  html:not(.motion-on) .sky-scene { display: block; height: 360px; }
+  html:not(.motion-on) .ocean-surface { bottom: 360px; }
+}
 html:not(.motion-on) .ocean-layout { padding-block: clamp(40px, 7vw, 80px); }
 html:not(.motion-on) .ocean-shade { background: linear-gradient(#06152da8, #06152d77, #06152dc4); }
 @media (min-width: 701px) {
@@ -1638,16 +1641,6 @@ html:not(.motion-on) .ocean-shade { background: linear-gradient(#06152da8, #0615
   0% { transform: translateY(58%) scale(.56); opacity: 0; }
   16%, 84% { opacity: 1; }
   100% { transform: translateY(-58%) scale(.56); opacity: 0; }
-}
-.mobile-motion .flight-track { animation: fly 6s linear -2s infinite var(--play, paused); }
-.mobile-motion .flight-backdrop { animation: sky-drift 10s ease-in-out infinite alternate var(--play, paused); }
-@keyframes fly {
-  from { transform: translate(-83%, 13%); }
-  to { transform: translate(83%, -13%); }
-}
-@keyframes sky-drift {
-  from { transform: translateX(6%) scale(1.15); }
-  to { transform: translateX(-6%) scale(1.15); }
 }
 
 @media (prefers-reduced-motion: reduce) {

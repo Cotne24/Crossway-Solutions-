@@ -346,7 +346,7 @@ const revealObserver = new IntersectionObserver(entries => {
 
 // Mobile scenes run on their own clocks. Scrolling only determines visibility,
 // never the position of the page, the map or a vehicle within a scene.
-const mobileScenes = document.querySelectorAll(".dock, .road-graphics, .ocean-surface, .sky-scene");
+const mobileScenes = document.querySelectorAll(".dock, .road-graphics, .ocean-surface");
 const sceneObserver = new IntersectionObserver(entries => {
   for (const entry of entries) entry.target.classList.toggle("in-view", entry.isIntersecting);
 });
