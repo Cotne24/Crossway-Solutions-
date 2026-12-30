@@ -134,6 +134,13 @@ html[lang="ka"] #hero-title {
     margin-bottom: 12px;
   }
 }
+@media (min-width: 701px) {
+  html:not(.motion-on) .yard { --scene-height: clamp(630px, 62vw, 900px); }
+  html:not(.motion-on) .yard-copy { padding-top: clamp(36px, 4vw, 72px); }
+  html[lang="en"]:not(.motion-on) #hero-title { font-size: clamp(74px, 9.6vw, 150px); }
+  html[lang="ru"]:not(.motion-on) #hero-title { font-size: min(6.8vw, 114px); }
+  html[lang="ka"]:not(.motion-on) #hero-title { font-size: min(7vw, 115px); }
+}
 @media (max-width: 700px) {
   .yard-copy {
     grid-template-columns: 1fr;
@@ -152,7 +159,8 @@ html[lang="ka"] #hero-title {
     max-width: 410px;
   }
   .yard {
-    --scene-height: max(610px, calc(100svh - var(--header-height)), calc(461px + 43vw));
+    /* Keep the port in place when the browser toolbar opens or closes. */
+    --scene-height: calc(440px + 66vw);
   }
   .horizon {
     height: min(54%, calc(100% - 346px));
@@ -336,11 +344,8 @@ html[lang="ru"] #hero-title {
   .contact-row a { font-size: 13px; }
 }
 
-/* Use shorter scroll distances on touch screens. */
+/* Touch targets and spacing for phones. */
 @media (max-width: 700px), (pointer: coarse) and (max-height: 550px) {
-  .yard { --pin: clamp(195px, 30svh, 290px); }
-  .road-scene { --pin: clamp(285px, 47svh, 450px); }
-  .ocean-scene { --pin: clamp(385px, 74svh, 660px); }
   .section-pad { padding-block: 44px; }
   .shipment-form select { font-size: 16px; }
   .navigation-panel a, .navigation-panel summary { min-height: 44px; }

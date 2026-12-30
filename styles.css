@@ -820,29 +820,9 @@ h2 { font-size: clamp(58px, 7.6vw, 115px); }
   pointer-events: none;
 }
 
-.road-graphics::before {
-  content: "";
-  position: absolute;
-  inset: 0 43%;
-  background: var(--road-fill);
-}
-
 .road-art { display: none; }
 .motion-on .road-art { display: block; }
-.motion-on .road-graphics::before { display: none; }
-
-.overhead-truck {
-  position: absolute;
-  width: clamp(26px, 4vw, 57px);
-  max-height: 24%;
-  object-fit: contain;
-  top: 44%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(5px 8px 5px #0007);
-}
-
-.motion-on .overhead-truck { visibility: hidden; }
+.motion-on .overhead-truck, .country-step, .country-marker { display: none; }
 
 .coverage-layout {
   position: relative;
@@ -932,7 +912,7 @@ h2 { font-size: clamp(58px, 7.6vw, 115px); }
 .coverage-pin { pointer-events: none; }
 .coverage-map.is-ready .coverage-pin { transition: transform 420ms cubic-bezier(.22, 1, .36, 1); }
 .coverage-pin circle:first-child { fill: #f9fffa9e; }
-.coverage-pin circle:last-child { fill: #084e47; stroke: white; stroke-width: 2; }
+.coverage-pin circle:last-of-type { fill: #084e47; stroke: white; stroke-width: 2; }
 
 .coverage-leaders { pointer-events: none; }
 .coverage-leaders line { stroke: var(--map-connector); stroke-opacity: .7; stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -1060,7 +1040,6 @@ h2 { font-size: clamp(58px, 7.6vw, 115px); }
 }
 
 .ocean-layout { padding-block: clamp(38px, 7.5svh, 83px); }
-:root:not(.motion-on) .ocean-layout { align-content: center; min-height: var(--scene-height); }
 
 .ocean-heading {
   max-width: 680px;
@@ -1367,10 +1346,6 @@ html[lang="ru"] .shipment-copy h2 { font-size: clamp(46px, 5vw, 90px); }
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .yard {
-    --scene-height: max(clamp(570px, calc(100svh - 142px), 665px), calc(495px + 31vw));
-    --pin: clamp(355px, 65svh, 540px);
-  }
   .yard-copy { grid-template-columns: minmax(0, 1fr); padding-top: 31px; gap: 17px; }
   .yard-intro { justify-self: start; padding: 0; }
   h1 { font-size: clamp(70px, 19vw, 117px); }
@@ -1380,28 +1355,15 @@ html[lang="ru"] .shipment-copy h2 { font-size: clamp(46px, 5vw, 90px); }
     bottom: 73px;
     inset-inline: 0;
     height: 38%;
-    transform: scale(1.26) translateX(var(--dock-camera, 0px));
+    transform: scale(1.16);
     transform-origin: right bottom;
   }
   .dock-ground { inset-inline: 0; }
   .dock-loader { left: 18.5%; }
-  .road-scene { --scene-height: max(660px, calc(100svh - var(--header-height))); --pin: clamp(425px, 71svh, 575px); }
-  .road-layout { grid-template-columns: 1fr; gap: 20px; padding-left: clamp(52px, 16vw, 117px); }
-  .coverage-layout { width: min(calc(100% - 2 * var(--outer)), 620px); padding: 14px; border-radius: 11px; }
-  .motion-on .coverage-layout {
-    --coverage-road-inset: 8px;
-    width: min(calc(100% - 2 * var(--outer)), 620px);
-  }
-  .coverage-heading { flex-wrap: wrap; margin-bottom: 12px; gap: 9px; }
-  .coverage-heading h2 { font-size: clamp(24px, 5.9vw, 39px); }
-  .coverage-control { flex-basis: 100%; }
-  .coverage-control select { width: 100%; font-size: 16px; }
-  .road-graphics::before { inset-inline: 0 auto; width: 20%; }
-  .overhead-truck { left: 9.5%; width: clamp(26px, 8vw, 49px); }
+  .road-layout { grid-template-columns: 1fr; gap: 20px; }
   .road-intro h2 { font-size: clamp(36px, 10vw, 69px); }
   .milestones li { gap: 7px; grid-template-columns: 22px 1fr; padding-block: 11px; }
   .milestones p { font-size: 14px; line-height: 1.52; }
-  .ocean-scene { --scene-height: max(645px, calc(100svh - var(--header-height))); --pin: clamp(635px, 128svh, 1075px); }
   .ocean-heading { margin-bottom: 33px; }
   .ocean-heading h2 { font-size: clamp(46px, 11vw, 75px); }
   .route-grid { column-gap: 24px; row-gap: 25px; }
@@ -1441,7 +1403,7 @@ html[lang="ru"] .shipment-copy h2 { font-size: clamp(46px, 5vw, 90px); }
   .footer-inner small { width: 100%; order: 3; }
 }
 
-@media (max-height: 550px) {
+@media (min-width: 961px) and (max-height: 550px) {
   .motion-on .coverage-layout {
     width: min(73%, calc((100svh - 200px) * 1.44), calc(100% - var(--coverage-road-inset, 19%) - 24px));
     padding: 10px;
@@ -1449,6 +1411,139 @@ html[lang="ru"] .shipment-copy h2 { font-size: clamp(46px, 5vw, 90px); }
   .coverage-heading { flex-wrap: nowrap; margin-bottom: 8px; gap: 7px; }
   .coverage-heading h2 { font-size: clamp(19px, 4.2vw, 30px); }
   .coverage-control { flex: 0 1 auto; min-width: 0; }
+}
+
+/* In normal document flow the map, truck and process are separate rows.
+   The process anchor follows the map, even when its height changes. */
+html:not(.motion-on) .road-scene { display: grid; grid-template-columns: minmax(0, 1fr); }
+html:not(.motion-on) .road-stage, html:not(.motion-on) .coverage-heading { display: contents; }
+html:not(.motion-on) .coverage-layout {
+  display: grid;
+  gap: 18px;
+  width: min(calc(100% - 2 * var(--outer)), 720px);
+  padding: 0;
+  margin: clamp(32px, 6vw, 64px) auto;
+  overflow: visible;
+  background: none;
+  border: 0;
+}
+html:not(.motion-on) .coverage-heading h2 {
+  font-size: clamp(34px, 10vw, 60px);
+  text-wrap: balance;
+}
+html[lang="ka"]:not(.motion-on) .coverage-heading h2 { font-size: min(7.5vw, 52px); }
+html[lang="ru"]:not(.motion-on) .coverage-heading h2 { font-size: min(8vw, 52px); }
+html:not(.motion-on) .coverage-map {
+  background: var(--map-water);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  aspect-ratio: 960 / 418;
+}
+html:not(.motion-on) .coverage-leaders line,
+html:not(.motion-on) .coverage-flags { display: none; }
+html:not(.motion-on) .coverage-leaders circle {
+  r: 6px;
+  fill: #fff;
+  stroke: #086e65;
+  stroke-width: 2;
+}
+html:not(.motion-on) .coverage-pin circle:first-child { r: 23px; }
+html:not(.motion-on) .coverage-pin circle:last-of-type { r: 12px; stroke-width: 4; }
+html:not(.motion-on) .country-marker {
+  display: block;
+  fill: white;
+  filter: drop-shadow(0 4px 7px #12203f55);
+}
+html:not(.motion-on) .coverage-control {
+  --step-size: 48px;
+  --step-gap: 10px;
+  order: 1;
+  display: grid;
+  grid-template-columns: var(--step-size) minmax(0, 1fr) var(--step-size);
+  gap: var(--step-gap);
+}
+html:not(.motion-on) .coverage-control select, .country-step {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 16px;
+}
+html:not(.motion-on) .coverage-control .icon { right: calc(var(--step-size) + var(--step-gap) + 9px); }
+html:not(.motion-on) .country-step {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  touch-action: manipulation;
+}
+.country-step:active { background: var(--menu-highlight); }
+.country-step::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: translateX(2px) rotate(-135deg);
+}
+.country-step:last-child::before { transform: translateX(-2px) rotate(45deg); }
+@media (min-width: 640px) {
+  html:not(.motion-on) .coverage-layout {
+    width: min(calc(100% - 2 * var(--outer)), 1120px);
+    margin-block: clamp(26px, 4vw, 56px);
+    grid-template-columns: minmax(284px, 40%) minmax(0, 1fr);
+    column-gap: 4%;
+    align-items: center;
+  }
+  html:not(.motion-on) .coverage-heading { display: grid; gap: 20px; margin: 0; }
+  html:not(.motion-on) .coverage-heading h2 { font-size: clamp(42px, 6.8vw, 66px); }
+  html[lang="ka"]:not(.motion-on) .coverage-heading h2 { font-size: clamp(32px, 4.5vw, 48px); }
+  html[lang="ru"]:not(.motion-on) .coverage-heading h2 { font-size: clamp(36px, 5vw, 54px); }
+}
+html:not(.motion-on) .road-graphics {
+  order: 1;
+  position: relative;
+  height: 64px;
+  background: var(--road-fill);
+}
+html:not(.motion-on) .road-graphics::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--road-divider) 0 17px, transparent 17px 33px);
+}
+.overhead-truck {
+  position: absolute;
+  left: 60%;
+  top: 75%;
+  width: 22px;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+html:not(.motion-on) #how-we-work { order: 2; position: static; }
+html:not(.motion-on) .road-layout { order: 3; column-gap: 6%; padding-block: clamp(32px, 6vw, 72px); }
+html:not(.motion-on) .road-intro { padding: 0; }
+html:not(.motion-on) .milestones p { max-width: none; }
+
+/* The sky is a separate illustration when there is no scroll animation. */
+html:not(.motion-on) .ocean-stage { --sky-height: clamp(180px, 49vw, 360px); min-height: 0; }
+html:not(.motion-on) .sky-scene { height: var(--sky-height); }
+html:not(.motion-on) .ocean-surface { bottom: var(--sky-height); background-size: max(290%, 1450px) auto; }
+html:not(.motion-on) .ocean-layout { padding-block: clamp(40px, 7vw, 80px); }
+html:not(.motion-on) .ocean-shade { background: linear-gradient(#06152da8, #06152d77, #06152dc4); }
+@media (min-width: 701px) {
+  html:not(.motion-on) .milestones li { padding-block: clamp(13px, 1.5vw, 23px); }
+  html:not(.motion-on) .ocean-heading { margin-bottom: clamp(33px, 5vw, 70px); }
+  html:not(.motion-on) .route-grid { row-gap: clamp(25px, 4vw, 60px); }
+}
+@media (max-width: 360px), (min-width: 640px) and (max-width: 840px) {
+  html:not(.motion-on) .coverage-control { --step-size: 44px; --step-gap: 6px; }
+  .coverage-control select { padding-inline: 8px 24px; }
+}
+@media (max-width: 360px) {
+  .route-grid { grid-template-columns: minmax(0, 1fr); }
+  .route-fact:has(strong) { position: relative; padding-left: 64px; }
+  .route-fact strong { position: absolute; left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

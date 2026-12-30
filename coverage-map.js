@@ -5,6 +5,7 @@ const coveragePin = coverageMap.querySelector(".coverage-pin");
 const coverageFlags = coverageMap.querySelector(".coverage-flags");
 const coverageCountry = document.querySelector("#coverage-country");
 const coverageStatus = document.querySelector(".coverage-status");
+const coverageControl = coverageCountry.parentElement;
 const svgNamespace = "http://www.w3.org/2000/svg";
 const flagPositions = {
   AM: [321, 373], AZ: [390, 298], BY: [244, 151], CN: [653, 322],
@@ -36,6 +37,26 @@ function addFlag(code, [anchorX, anchorY]) {
   return flag;
 }
 
+// Keep the native country picker available even when the map cannot load.
+function countryStep(step, label) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "country-step";
+  button.dataset.label = label;
+  button.setAttribute("aria-label", activeTranslation[label]);
+  button.setAttribute("aria-controls", coverageCountry.id);
+  button.addEventListener("click", () => {
+    const count = coverageCountry.length;
+    coverageCountry.selectedIndex = (coverageCountry.selectedIndex + step + count) % count;
+    coverageCountry.dispatchEvent(new Event("change", { bubbles: true }));
+    coverageStatus.value = coverageCountry.selectedOptions[0].textContent;
+  });
+  return button;
+}
+
+coverageControl.prepend(countryStep(-1, "previousCountry"));
+coverageControl.append(countryStep(1, "nextCountry"));
+
 async function drawCoverageMap() {
   const response = await fetch("assets/coverage-map.json", { priority: "low" });
   if (!response.ok) throw new Error("The coverage map could not be loaded.");
@@ -43,6 +64,14 @@ async function drawCoverageMap() {
   const { base, countries } = await response.json();
   const countryPaths = new Map();
   const countryFlags = new Map();
+  const marker = mapElement("g", { class: "country-marker" });
+  const markerImage = mapElement("image", { x: -37, y: -89, width: 74, height: 46 });
+  marker.append(
+    mapElement("path", { d: "M-11 -38 L0 -22 L11 -38" }),
+    mapElement("rect", { x: -44, y: -96, width: 88, height: 60, rx: 9 }),
+    markerImage,
+  );
+  coveragePin.append(marker);
   coverageShapes.append(mapElement("path", { class: "coverage-land", d: base }));
 
   for (const [code, [outline, anchor]] of Object.entries(countries)) {
@@ -70,6 +99,7 @@ async function drawCoverageMap() {
     countryPaths.get(code).classList.add("is-selected");
     countryFlags.get(code).classList.add("is-selected");
     activeCode = code;
+    markerImage.setAttribute("href", countryFlags.get(code).querySelector("image").getAttribute("href"));
     coveragePin.style.transform = `translate(${x}px, ${y}px)`;
     if (announce) coverageStatus.value = coverageCountry.selectedOptions[0].textContent;
   }

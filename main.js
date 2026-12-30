@@ -1,4 +1,7 @@
-const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+// Keep touch scrolling native, including when a phone rotates to landscape.
+const motionPreference = window.matchMedia(
+  "(min-width: 961px) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+);
 const header = document.querySelector(".site-header");
 const land = document.querySelector(".land-journey");
 const yard = document.querySelector(".yard");
@@ -36,7 +39,7 @@ function setValues(element, values) {
   }
 }
 
-function renderYard(frame, dockBox, narrow) {
+function renderYard(frame, dockBox) {
   const { progress, top } = frame;
   const { width, left, bottom, depth, cargoAspect, loaderStart } = dockBox;
   const cargoWidth = width * 0.33075;
@@ -51,10 +54,9 @@ function renderYard(frame, dockBox, narrow) {
   const leave = glide(0.77, 1, progress);
 
   const parkedX = width * 0.30;
-  const scale = narrow ? 1.26 : 1;
-  const length = width * 0.45 * scale;
+  const length = width * 0.45;
   const exitCenter = frame.width + length * 0.52;
-  const exitX = width + (exitCenter - left - width) / scale - width * 0.225;
+  const exitX = exitCenter - left - width * 0.225;
   const startingCargoX = width * 0.61;
   const loaderReach = width * 0.423;
   const openingCargoY = depth + cargoHeight;
@@ -71,7 +73,6 @@ function renderYard(frame, dockBox, narrow) {
   const sway = glide(0.245, 0.315, progress) - glide(0.315, 0.43, progress);
   const loaderX = mix(loaderStart, cargoX + cargoWidth / 2 - loaderReach, approach)
     - reachChange - width * 0.21 * glide(0.751, 0.995, progress);
-  const cameraX = narrow ? width * 0.09 * traverse * (1 - leave) : 0;
 
   setValues(yard, {
     "--stack-x": px(width * 0.30 * glide(0.25, 0.48, progress)),
@@ -82,12 +83,11 @@ function renderYard(frame, dockBox, narrow) {
     "--cargo-x": px(cargoX - startingCargoX),
     "--cargo-y": px(cargoShift),
     "--cargo-tilt": `${sway * 0.85}deg`,
-    "--dock-camera": px(cameraX),
     "--loose-load": loaded ? 0 : 1,
   });
 
   return {
-    x: left + width + (truckX + width * 0.225 + cameraX - width) * scale,
+    x: left + truckX + width * 0.225,
     y: top + bottom - length * 319 / 3200,
     length,
     loaded,
@@ -113,15 +113,15 @@ function distanceAlongSegment(progress, start, end, length, entrySpeed, exitSpee
     + duration * (entrySpeed * t * remain ** 2 - exitSpeed * t ** 2 * remain);
 }
 
-function renderRoad(frame, narrow, ratio, arrival) {
+function renderRoad(frame, ratio, arrival) {
   const { progress, width, height, top, inset } = frame;
   const visibleHeight = height - inset;
-  const roadWidth = narrow ? Math.max(55, width * 0.165) : Math.min(width * 0.143, visibleHeight * 0.24);
-  const length = Math.min(visibleHeight * 0.236, roadWidth * (narrow ? 1.8 : 1.5), narrow ? 145 : 254);
+  const roadWidth = Math.min(width * 0.143, visibleHeight * 0.24);
+  const length = Math.min(visibleHeight * 0.236, roadWidth * 1.5, 254);
   const radius = Math.max(length * 0.9, roadWidth * 0.8);
   const laneOffset = roadWidth * 0.25;
   const laneRadius = radius - laneOffset;
-  const entryCenter = width * (narrow ? 0.87 : 0.88);
+  const entryCenter = width * 0.88;
   const truckStart = -length * 0.52;
   const approachLength = entryCenter - radius - truckStart;
   const bendLength = laneRadius * Math.PI / 2;
@@ -139,7 +139,7 @@ function renderRoad(frame, narrow, ratio, arrival) {
   const turnAngle = bendTravel / bendLength * Math.PI / 2;
   const verticalTravel = laneRadius * (1 - Math.cos(turnAngle)) + afterTurn;
   const pan = glide(0.31, 0.68, progress);
-  const center = mix(entryCenter, width * (narrow ? 0.103 : 0.5), pan);
+  const center = mix(entryCenter, width * 0.5, pan);
   const openingY = visibleHeight * 0.17;
   const cameraLift = openingY + radius + roadWidth * 0.52;
   const roadY = inset + openingY - cameraLift * ease(0, cameraLift * 1.6, verticalTravel);
@@ -181,7 +181,7 @@ function renderRoad(frame, narrow, ratio, arrival) {
   const mapOpacity = mapIn * (1 - mapOut);
   const copy = glide(0.55, 0.70, progress);
   const readingOffset = Math.max(0, inset - 35) * (1 - glide(0.74, 0.98, progress));
-  const mapClearance = narrow ? radius + 14 : roadWidth * 0.5 + 22;
+  const mapClearance = roadWidth * 0.5 + 22;
 
   setValues(road, {
     "--road-content": copy,
@@ -202,11 +202,11 @@ function renderRoad(frame, narrow, ratio, arrival) {
 }
 
 function renderLandTruck(yardFrame, roadFrame, measurements) {
-  const { viewport, landTop, dockBox, narrow, ratio } = measurements;
-  const dockPose = renderYard(yardFrame, dockBox, narrow);
+  const { viewport, landTop, dockBox, ratio } = measurements;
+  const dockPose = renderYard(yardFrame, dockBox);
   const approachTop = Math.min(viewport * 0.82, yardFrame.height - 4);
   const roadEntry = clamp((approachTop - roadFrame.boundsTop) / (approachTop - roadFrame.stickyTop));
-  const roadPose = renderRoad(roadFrame, narrow, ratio, roadEntry);
+  const roadPose = renderRoad(roadFrame, ratio, roadEntry);
   // Both views are offscreen at the cut from the yard exit to the left road entrance.
   const onRoad = roadEntry === 1;
   const { x, y, length } = onRoad ? roadPose : dockPose;
@@ -226,12 +226,11 @@ function renderLandTruck(yardFrame, roadFrame, measurements) {
   });
 }
 
-function renderOcean(frame, viewport, narrow) {
+function renderOcean(frame, viewport) {
   const { progress, boundsTop, inset } = frame;
   const approach = 0.52 * ease(0.23, 1, 1 - boundsTop / viewport);
   const opening = mix(approach, 1, ease(0, 0.17, progress));
-  const left = narrow ? 0.02 : 0.4285;
-  const right = narrow ? 0.8145 : 0.4285;
+  const waterInset = percent(0.4285 * (1 - opening));
   const zoomOut = ease(0, 0.34, progress);
   const departure = glide(0.61, 0.85, progress);
   const copyIn = glide(0.10, 0.27, progress);
@@ -248,8 +247,8 @@ function renderOcean(frame, viewport, narrow) {
   const flight = glide(0.655, 0.997, progress);
 
   setValues(ocean, {
-    "--water-left": percent(left * (1 - opening)),
-    "--water-right": percent(right * (1 - opening)),
+    "--water-left": waterInset,
+    "--water-right": waterInset,
     "--water-corner": px(36 * Math.sin(opening * Math.PI)),
     "--ocean-zoom": mix(mix(2.28, 0.6, zoomOut), 0.43, departure),
     "--ship-y": percent(-0.12 * departure),
@@ -313,7 +312,6 @@ function updateMotion(time) {
     };
   });
 
-  const narrow = frames[0].width <= 700;
   const measurements = {
     viewport,
     landTop: land.getBoundingClientRect().top,
@@ -325,8 +323,7 @@ function updateMotion(time) {
       cargoAspect: cargoImage.naturalHeight / cargoImage.naturalWidth || 0.215,
       loaderStart: loader.offsetLeft,
     },
-    narrow,
-    ratio: Math.min(window.devicePixelRatio || 1, narrow ? 1.35 : 2),
+    ratio: Math.min(window.devicePixelRatio || 1, 2),
   };
 
   const [yardFrame, roadFrame, oceanFrame] = frames;
@@ -335,7 +332,7 @@ function updateMotion(time) {
   if (recoloringRoad) roadPalette = readRoadPalette();
 
   renderLandTruck(yardFrame, roadFrame, measurements);
-  renderOcean(oceanFrame, viewport, measurements.narrow);
+  renderOcean(oceanFrame, viewport);
 
   if (displayScroll !== targetScroll || recoloringRoad) requestFrame();
 }
@@ -349,7 +346,7 @@ const revealObserver = new IntersectionObserver(entries => {
 }, { threshold: 0.08 });
 
 function syncMotionPreference() {
-  const enabled = !motionPreference.matches && roadContext !== null;
+  const enabled = motionPreference.matches && roadContext !== null;
   document.documentElement.classList.toggle("motion-on", enabled);
 
   if (enabled) {
