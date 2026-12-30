@@ -1,7 +1,6 @@
 // Keep touch scrolling native, including when a phone rotates to landscape.
-const motionPreference = window.matchMedia(
-  "(min-width: 961px) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
-);
+const desktopMotion = window.matchMedia("(min-width: 961px) and (pointer: fine)");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const header = document.querySelector(".site-header");
 const land = document.querySelector(".land-journey");
 const yard = document.querySelector(".yard");
@@ -345,9 +344,39 @@ const revealObserver = new IntersectionObserver(entries => {
   }
 }, { threshold: 0.08 });
 
+// Mobile scenes run on their own clocks. Scrolling only determines visibility,
+// never the position of the page, the map or a vehicle within a scene.
+const mobileScenes = document.querySelectorAll(".dock, .road-graphics, .ocean-surface, .sky-scene");
+const sceneObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) entry.target.classList.toggle("in-view", entry.isIntersecting);
+});
+
+const motionToggle = document.createElement("button");
+motionToggle.type = "button";
+motionToggle.className = "motion-toggle";
+document.querySelector(".yard-bottom").append(motionToggle);
+
+function setPaused(paused) {
+  document.documentElement.classList.toggle("motion-paused", paused);
+  motionToggle.dataset.label = paused ? "playAnimation" : "pauseAnimation";
+  motionToggle.setAttribute("aria-label", activeTranslation[motionToggle.dataset.label]);
+}
+
+setPaused(false);
+motionToggle.addEventListener("click", () => {
+  setPaused(!document.documentElement.classList.contains("motion-paused"));
+});
+
 function syncMotionPreference() {
-  const enabled = motionPreference.matches && roadContext !== null;
+  const enabled = desktopMotion.matches && !reducedMotion.matches && roadContext !== null;
+  const mobile = !desktopMotion.matches && !reducedMotion.matches;
   document.documentElement.classList.toggle("motion-on", enabled);
+  document.documentElement.classList.toggle("mobile-motion", mobile);
+  sceneObserver.disconnect();
+  for (const scene of mobileScenes) {
+    if (mobile) sceneObserver.observe(scene);
+    else scene.classList.remove("in-view");
+  }
 
   if (enabled) {
     for (const item of revealItems) {
@@ -376,7 +405,8 @@ cargoImage.addEventListener("load", () => {
 });
 
 syncMotionPreference();
-motionPreference.addEventListener("change", syncMotionPreference);
+desktopMotion.addEventListener("change", syncMotionPreference);
+reducedMotion.addEventListener("change", syncMotionPreference);
 
 window.addEventListener("crosswaythemechange", () => {
   roadPalette = readRoadPalette();
