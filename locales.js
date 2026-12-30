@@ -33,12 +33,12 @@ function setLanguage(language) {
     }
   }
 
-  document.dispatchEvent(new Event("crosswaylanguage"));
   const status = document.querySelector("#form-status");
   status.textContent = "";
   for (const field of document.querySelectorAll("#shipment-form input, #shipment-form textarea")) {
     field.setCustomValidity("");
   }
+  document.dispatchEvent(new Event("crosswaylanguage"));
 }
 
 setLanguage(new URL(window.location.href).searchParams.get("lang"));

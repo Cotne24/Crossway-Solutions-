@@ -1,6 +1,3 @@
-const trackDialog = document.querySelector("#tracking");
-const trackForm = document.querySelector("#track-form");
-const result = document.querySelector("#result");
 const receipt = document.querySelector("#receipt");
 const codeBox = receipt.querySelector("input");
 const sendButton = document.querySelector("#send");
@@ -22,18 +19,37 @@ async function post(endpoint, body) {
 
 function setChatLinks(section, text) {
   const message = encodeURIComponent(text);
-  const tooLong = message.length > 1850;
-  const warning = section.querySelector('[data-copy="waLong"]');
-  if (warning) warning.hidden = !tooLong;
   for (const link of section.querySelectorAll("[data-chat]")) {
-    link.href =
-      "https://wa.me/" +
-      link.dataset.chat +
-      (tooLong ? "" : "?text=" + message);
+    link.href = "https://wa.me/" + link.dataset.chat + "?text=" + message;
   }
 }
 
+const quoteFields = shipmentForm.elements;
+const summary = document.querySelector("#request-summary");
+
+function localToday() {
+  const now = new Date();
+  return [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"),
+    String(now.getDate()).padStart(2,"0")].join("-");
+}
+
+function updateFreightHints() {
+  const mode = quoteFields.mode.value;
+  const copy = activeTranslation;
+  document.querySelector("#mode-hint").textContent = copy["mode_" + mode];
+  quoteFields.cargo.placeholder = mode === "ftl" ? copy.cargoHint : copy["cargo_" + mode];
+  quoteFields.pickup.placeholder = quoteFields.delivery.placeholder =
+    mode === "ftl" ? copy.cityHint : copy.seaHint;
+  quoteFields.timing.min = localToday();
+}
+updateFreightHints();
+quoteFields.mode.addEventListener("change", updateFreightHints);
+quoteFields.timing.addEventListener("focus", () => {
+  quoteFields.timing.min = localToday();
+});
+
 function refreshPortal() {
+  updateFreightHints();
   setChatLinks(
     document.querySelector(".wa-contact"),
     activeTranslation.message,
@@ -43,7 +59,6 @@ function refreshPortal() {
     : activeTranslation.send;
   receipt.querySelector("[role=status]").textContent = "";
   if (!ready) formStatus.textContent = activeTranslation.unavailable;
-  result.replaceChildren();
 }
 document.addEventListener("crosswaylanguage", refreshPortal);
 setChatLinks(document.querySelector(".wa-contact"), activeTranslation.message);
@@ -98,6 +113,7 @@ async function sendRequest(details) {
     });
     if (!ref) throw new Error();
     codeBox.value = ref;
+    summary.textContent = details.pickup + " → " + details.delivery + " · " + details.mode.toUpperCase();
     shipmentForm.hidden = true;
     receipt.hidden = false;
     receipt.focus();
@@ -127,71 +143,8 @@ document.querySelector("#new-quote").onclick = () => {
   receipt.querySelector("[role=status]").textContent = "";
   receipt.hidden = true;
   shipmentForm.reset();
+  summary.textContent = "";
+  updateFreightHints();
   shipmentForm.hidden = false;
   shipmentForm.elements.pickup.focus();
-};
-
-for (const button of document.querySelectorAll("[data-track]")) {
-  button.onclick = () => {
-    closeSectionMenus();
-    trackDialog.showModal();
-    trackForm.elements.ref.value = codeBox.value;
-    if (codeBox.value) trackForm.requestSubmit();
-    else trackForm.elements.ref.focus();
-  };
-}
-trackDialog.querySelector(".dismiss").onclick = () => trackDialog.close();
-let lookupVersion = 0;
-function clearLookup() {
-  lookupVersion++;
-  result.replaceChildren();
-}
-trackDialog.addEventListener("close", () => {
-  clearLookup();
-  trackForm.reset();
-});
-trackForm.oninput = clearLookup;
-trackForm.onsubmit = async (event) => {
-  event.preventDefault();
-  const version = ++lookupVersion;
-  result.textContent = "…";
-  try {
-    const data = await post("track", {
-      ref: trackForm.elements.ref.value.trim(),
-    });
-    if (version !== lookupVersion) return;
-    const timeline = document.createElement("ol");
-    for (const update of data.events) {
-      const li = document.createElement("li");
-      const title = document.createElement("strong");
-      title.textContent = activeTranslation[update.status];
-      const date = document.createElement("time");
-      date.dateTime = update.at;
-      date.textContent = new Date(update.at).toLocaleString(
-        document.documentElement.lang,
-        { dateStyle: "medium", timeStyle: "short" },
-      );
-      li.append(title, date);
-      if (update.note) {
-        const note = document.createElement("p");
-        note.textContent = update.note;
-        li.append(note);
-      }
-      timeline.append(li);
-    }
-    result.replaceChildren();
-    if (data.amount) {
-      const price = document.createElement("h3");
-      price.textContent =
-        activeTranslation.price + " · " + data.amount + " " + data.currency;
-      result.append(price);
-    }
-    result.append(timeline);
-  } catch (error) {
-    if (version === lookupVersion)
-      result.textContent =
-        error.status === 404 && ready
-          ? activeTranslation.missing
-          : activeTranslation.unavailable;
-  }
 };

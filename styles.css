@@ -333,11 +333,20 @@ p, h1, h2, h3, figure, dl, dd { margin: 0; }
 .navigation-panel {
   display: flex;
   align-items: center;
-  gap: clamp(14px, 2.4vw, 36px);
-  font-size: 13px;
+  gap: clamp(28px, 4vw, 72px);
+  font-size: clamp(16px, 1.4vw, 19px);
   font-weight: 600;
 }
 
+@media (min-width: 961px) {
+  .navigation { flex: 1; }
+  .navigation-panel { justify-content: center; }
+  .navigation-panel > li { white-space: nowrap; }
+  .services-options { font-size: 16px; }
+  .header-actions .header-shipment,
+  .header-actions .language-control summary,
+  .header-actions .language-options a { font-size: 15px; }
+}
 .navigation-toggle { display: none; }
 .services-menu { position: relative; }
 .navigation-panel > li > a, .services-menu summary {
@@ -350,7 +359,7 @@ p, h1, h2, h3, figure, dl, dd { margin: 0; }
 .services-menu summary { cursor: pointer; list-style: none; }
 :is(.services-menu summary, .navigation-toggle)::-webkit-details-marker { display: none; }
 .services-menu summary:hover { color: var(--accent); }
-.services-chevron { font-size: 16px; }
+.services-chevron { font-size: 1.15em; }
 .services-menu[open] .services-chevron { transform: rotate(180deg); }
 
 .services-options {
@@ -443,7 +452,7 @@ p, h1, h2, h3, figure, dl, dd { margin: 0; }
 
   .theme-changing :is(body, main, .site-header, .header-inner, .yard, .road-scene, .ocean-stage, .shipment,
     .navigation-panel, .services-options, .language-options, .theme-toggle, .button, .navigation-toggle,
-    .language-control summary, .scroll-arrow, .motion-meter, .yard-intro p, .milestones, .milestones li,
+    .language-control summary, .scroll-arrow, .yard-intro p, .milestones, .milestones li,
     .milestones p, .heading-punctuation, .milestone-number, .coverage-layout, .coverage-control select) {
     transition: background-color var(--theme-fade), color var(--theme-fade), border-color var(--theme-fade);
   }
@@ -478,10 +487,9 @@ p, h1, h2, h3, figure, dl, dd { margin: 0; }
   transition: color 180ms ease, background 180ms ease, border-color 180ms ease;
 }
 
-.action-arrow, .download-icon { transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.action-arrow { transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
 .button:hover .action-arrow { transform: translate(2px, -2px); }
 .back-link:hover .action-arrow { transform: translateY(-3px); }
-.button-light:hover .download-icon { transform: translateY(3px); }
 
 .button-primary { background: var(--accent); color: var(--primary-ink); }
 .button-primary:hover { background: var(--accent-hover); }
@@ -674,24 +682,6 @@ h2 { font-size: clamp(58px, 7.6vw, 115px); }
 
 .scroll-arrow .icon { font-size: 17px; }
 .scroll-link:hover .scroll-arrow { background-color: var(--accent); color: var(--primary-ink); }
-
-.motion-meter {
-  display: none;
-  width: min(14vw, 138px);
-  min-width: 72px;
-  height: 2px;
-  background: var(--line);
-}
-
-.motion-on .motion-meter { display: block; }
-
-.motion-meter span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transform: scaleX(var(--yard-progress, 0));
-  transform-origin: left;
-}
 
 .dock {
   --dock-depth: clamp(6px, 1.75vw, 27px);
@@ -1472,54 +1462,4 @@ html[lang="ru"] .shipment-copy h2 { font-size: clamp(46px, 5vw, 90px); }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Shipment review */
-.swap-route, .brief-download {
-  color: inherit;
-  background: transparent;
-  border: 1px solid #ffffff80;
-  cursor: pointer;
-}
-.swap-route {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 24px;
-  font-size: 13px;
-  min-height: 40px;
-}
-.swap-route span:first-child { font-size: 21px; }
-.swap-route:hover, .brief-download:hover { background: #ffffff19; }
-.brief-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.brief-actions .button { justify-content: center; gap: 10px; }
-#brief-dialog {
-  margin: auto;
-  width: min(92vw, 520px);
-  padding: clamp(18px, 4vw, 32px);
-  border: 0;
-  border-radius: 16px;
-  background: #102042;
-  color: white;
-}
-#brief-dialog::backdrop { background: #08162cbf; }
-#brief-dialog h2 { font-weight: 700; line-height: 1.4; font-size: 22px; }
-#brief-dialog textarea {
-  display: block;
-  width: 100%;
-  max-height: 45vh;
-  margin: 18px 0;
-  padding: 16px;
-  border: 0;
-  border-radius: 8px;
-  background: #f3faf9;
-  color: #102042;
-  font-size: 16px;
-  line-height: 1.5;
-}
-#brief-dialog p:not(:empty) { margin-top: 16px; font-size: 14px; }
-@media (max-width: 560px) {
-  .brief-actions > *, .brief-actions .button { width: 100%; }
 }

@@ -15,7 +15,7 @@ const states = [
   "delivered",
   "cancelled",
 ];
-const modes = ["ftl", "fcl", "lcl", "unsure"];
+const modes = ["ftl", "fcl", "lcl"];
 const currencies = ["GEL", "USD", "EUR"];
 const types = {
   ".js": "text/javascript; charset=utf-8",
@@ -56,6 +56,15 @@ function field(value, max, required = true) {
 }
 
 function validateQuote(body) {
+  const timing = field(body.timing, 10, false);
+  if (timing) {
+    const day = new Date(timing);
+    check(
+      /^\d{4}-\d{2}-\d{2}$/.test(timing) &&
+      Number.isFinite(day.getTime()) &&
+      day.toISOString().slice(0, 10) === timing
+    );
+  }
   const contact = field(body.contact, 160);
   check(
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) ||
@@ -68,7 +77,7 @@ function validateQuote(body) {
     pickup: field(body.pickup, 140),
     delivery: field(body.delivery, 140),
     cargo: field(body.cargo, 1500),
-    timing: field(body.timing, 140, false),
+    timing,
     contact,
     mode: body.mode,
     lang: body.lang,
@@ -269,10 +278,6 @@ function createServer({ filename, adminKey, origin = "" }) {
           limit(req, "quote", 15);
           return send(201, db.create(body));
         }
-        if (route === "/api/track") {
-          limit(req, "track", 90);
-          return send(200, db.track(body.ref));
-        }
         if (route === "/api/login") {
           limit(req, "login", 8);
           check(timingSafeEqual(hash(field(body.key, 512)), keyHash), 401);
@@ -288,6 +293,10 @@ function createServer({ filename, adminKey, origin = "" }) {
           /(?:^|; *)cw_session=([0-9a-f]{64})(?:;|$)/,
         )?.[1];
         check(sessions.get(token) > Date.now(), 401);
+        if (route === "/api/track") {
+          limit(req, "track", 90);
+          return send(200, db.track(body.ref));
+        }
         if (route === "/api/logout") {
           sessions.delete(token);
           res.setHeader("Set-Cookie", "cw_session=; Max-Age=0; " + cookie);

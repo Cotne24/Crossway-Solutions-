@@ -41,7 +41,7 @@ async function start(t, options = {}) {
   return { get, post, close };
 }
 
-test("request → staff pricing → shipment updates → private customer view", async (t) => {
+test("request → staff pricing → shipment updates → staff history", async (t) => {
   const { post } = await start(t);
   const result = await post("quotes", request);
   assert.equal(result.status, 201);
@@ -71,7 +71,8 @@ test("request → staff pricing → shipment updates → private customer view",
     ).status,
     200,
   );
-  const result2 = await post("track", { ref: ref.toLowerCase() });
+  assert.equal((await post("track", { ref })).status, 401);
+  const result2 = await post("track", { ref: ref.toLowerCase() }, cookie);
   const tracked = await result2.json();
   assert.equal(tracked.amount, "750.50");
   assert.deepEqual(
@@ -96,6 +97,8 @@ test("contact validation, required fields, staff access and no private file serv
     { cargo: " " },
     { contact: "none" },
     { mode: "unknown" },
+    { timing: "2028-02-30" },
+    { timing: "invalid" },
     { delivery: "x".repeat(141) },
   ]) {
     assert.equal((await post("quotes", { ...request, ...change })).status, 400);
@@ -142,6 +145,13 @@ test("localized HTML, public SEO links, working map and valid metadata", async (
     assert.ok(html.includes('<html lang="' + lang + '">'));
     assert.ok(html.includes('rel="canonical" href="' + origin + "/"));
     assert.ok(!html.includes("undefined"));
+    assert.doesNotMatch(html, /(?:id="|href="#)(?:about|cargo|faq)"/);
+    for (const id of ["coverage", "how-we-work", "routes", "shipment", "contact"]) {
+      assert.ok(html.includes('id="' + id + '"'));
+      assert.ok(html.includes('href="#' + id + '"'));
+    }
+    assert.equal((html.match(/type="submit"/g) || []).length, 1);
+    assert.ok(!html.includes("data-track"));
     const org = JSON.parse(
       html.match(/application\/ld\+json">(.+?)<\/script>/)[1],
     );
@@ -150,4 +160,21 @@ test("localized HTML, public SEO links, working map and valid metadata", async (
   assert.ok(
     (await (await get("/assets/coverage-map.json")).json()).countries.GE,
   );
+});
+
+
+test("each freight type accepts a pickup date and stores it unchanged", async (t) => {
+  const { post } = await start(t);
+  for (const mode of ["ftl", "fcl", "lcl"]) {
+    const res = await post("quotes", {
+      ...request, mode, timing: "2030-05-20",
+      requestId: randomBytes(16).toString("hex"),
+    });
+    assert.equal(res.status, 201);
+  }
+  const login = await post("login", { key: adminKey });
+  const cookie = login.headers.get("set-cookie").split(";")[0];
+  const rows = await (await post("requests", {}, cookie)).json();
+  assert.equal(rows.length, 3);
+  assert.ok(rows.every(row => row.details.timing === "2030-05-20"));
 });

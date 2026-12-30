@@ -119,7 +119,7 @@ async function openRecord(row) {
   $("record").hidden = !row;
   if (!row) return;
   const d = row.details;
-  $("mode").textContent = labels[d.mode] + " · " + d.lang.toUpperCase();
+  $("mode").textContent = (labels[d.mode] ?? "Unspecified") + " · " + d.lang.toUpperCase();
   $("route").textContent = route(d);
   $("reference").textContent = row.ref;
   $("details").replaceChildren();
@@ -211,7 +211,7 @@ $("edit").onsubmit = async (event) => {
   try {
     await api("update", { ...payload, ref, version });
     await refresh(ref);
-    $("feedback").textContent = "Published to customer tracking.";
+    $("feedback").textContent = "Update saved.";
   } catch (error) {
     $("feedback").textContent = error.message;
   } finally {

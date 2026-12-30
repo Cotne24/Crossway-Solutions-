@@ -83,7 +83,6 @@ function renderYard(frame, dockBox, narrow) {
     "--cargo-y": px(cargoShift),
     "--cargo-tilt": `${sway * 0.85}deg`,
     "--dock-camera": px(cameraX),
-    "--yard-progress": progress,
     "--loose-load": loaded ? 0 : 1,
   });
 
@@ -396,32 +395,10 @@ if (initialAnchor?.classList.contains("scene-anchor")) {
 const shipmentForm = document.querySelector("#shipment-form");
 const formStatus = document.querySelector("#form-status");
 shipmentForm.noValidate = true;
-const briefDialog = document.querySelector("#brief-dialog");
-const preview = briefDialog.querySelector("textarea");
-const copyStatus = briefDialog.querySelector('[role="status"]');
-
-shipmentForm.querySelector(".swap-route").addEventListener("click", () => {
-  const { pickup, delivery } = shipmentForm.elements;
-  [pickup.value, delivery.value] = [delivery.value, pickup.value];
-  for (const field of [pickup, delivery]) field.setCustomValidity("");
-  formStatus.textContent = "";
-  pickup.focus();
-});
-
-briefDialog.querySelector("#copy-brief").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(preview.value);
-    copyStatus.textContent = activeTranslation.copied;
-  } catch {
-    preview.focus();
-    preview.select();
-    copyStatus.textContent = activeTranslation.manualCopy;
-  }
-});
 
 shipmentForm.addEventListener("input", (event) => {
   event.target.setCustomValidity("");
-  formStatus.textContent = "";
+  if (ready) formStatus.textContent = "";
 });
 
 shipmentForm.addEventListener("submit", (event) => {
@@ -442,43 +419,13 @@ shipmentForm.addEventListener("submit", (event) => {
     }
   }
 
+  const dateField = shipmentForm.elements.timing;
+  dateField.min = localToday();
+  if (dateField.validity.badInput || dateField.validity.rangeUnderflow) {
+    dateField.setCustomValidity(activeTranslation.dateError);
+    dateField.reportValidity();
+    return;
+  }
   const mode = fields.get("mode");
-  if (event.submitter?.value === "send" || !event.submitter) {
-    sendRequest({pickup, delivery, cargo, timing, contact, mode, lang:document.documentElement.lang});
-    return;
-  }
-  const lines = [
-    activeTranslation.briefTitle,
-    activeTranslation[mode],
-    "",
-    `${activeTranslation.pickup}: ${pickup}`,
-    `${activeTranslation.delivery}: ${delivery}`,
-    "",
-    activeTranslation.cargo,
-    cargo,
-  ];
-  if (timing) lines.push("", `${activeTranslation.timing}: ${timing}`);
-  if (contact) lines.push("", `${activeTranslation.contactDetail}: ${contact}`);
-
-  if (event.submitter.value !== "download") {
-    preview.value = lines.join("\n");
-    copyStatus.textContent = "";
-    formStatus.textContent = "";
-    setChatLinks(briefDialog, preview.value);
-    briefDialog.showModal();
-    if (event.submitter.value === "wa") {
-      briefDialog.querySelector("[data-chat]").focus();
-    }
-    return;
-  }
-
-  const brief = new Blob([lines.join("\n") + "\n"], { type: "text/plain;charset=utf-8" });
-  const briefUrl = URL.createObjectURL(brief);
-  const download = document.createElement("a");
-  download.href = briefUrl;
-  download.download = "crossway-shipment-brief.txt";
-  download.click();
-
-  setTimeout(() => URL.revokeObjectURL(briefUrl), 1000);
-  formStatus.textContent = activeTranslation.briefReady;
+  sendRequest({ pickup, delivery, cargo, timing, contact, mode, lang: document.documentElement.lang });
 });

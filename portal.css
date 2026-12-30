@@ -82,8 +82,7 @@ html[lang="ka"] #hero-title {
 .yard-intro .button {
   margin-right: 18px;
 }
-.track-trigger,
-.nav-track {
+#new-quote {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -97,20 +96,6 @@ html[lang="ka"] #hero-title {
   border: 0;
   padding: 0;
 }
-.track-trigger:hover,
-.nav-track:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.yard-index {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--muted);
-  letter-spacing: 0.1em;
-}
-.yard-index b {
-  color: var(--accent);
-}
 .yard-bottom {
   background: var(--paper);
   bottom: 0;
@@ -121,12 +106,9 @@ html[lang="ka"] #hero-title {
 .yard-intro .button {
   vertical-align: middle;
 }
-.nav-track {
-  white-space: nowrap;
-}
 @media (max-width: 1120px) {
   .navigation-panel {
-    gap: 14px;
+    gap: 28px;
   }
   .header-inner {
     gap: 10px;
@@ -140,14 +122,8 @@ html[lang="ka"] #hero-title {
   .yard-intro .button {
     margin-right: 9px;
   }
-  .yard-intro .track-trigger {
-    font-size: 12px;
-  }
 }
 @media (max-width: 960px) {
-  .navigation-panel .nav-track {
-    padding-inline: 12px;
-  }
   .yard-copy {
     grid-template-columns: 1fr 290px;
   }
@@ -176,12 +152,12 @@ html[lang="ka"] #hero-title {
     max-width: 410px;
   }
   .yard {
-    --scene-height: max(675px, calc(100svh - 66px), calc(530px + 34vw));
+    --scene-height: max(610px, calc(100svh - var(--header-height)), calc(461px + 43vw));
   }
   .horizon {
-    height: min(48%, 67vw);
-    background-size: 164% 100%;
-    background-position: 62% bottom;
+    height: min(54%, calc(100% - 346px));
+    background-size: calc(3 * min(var(--scene-height) * .54, var(--scene-height) - 346px)) 100%;
+    background-position: 57% bottom;
   }
   html[lang="ru"] #hero-title {
     font-size: 11.4vw;
@@ -206,12 +182,6 @@ html[lang="ka"] #hero-title {
     gap: 4px;
     margin-right: 5px;
   }
-  .yard-intro .track-trigger svg {
-    display: none;
-  }
-  .yard-bottom .motion-meter {
-    display: none;
-  }
 }
 /* Customer tools */
 .shipment {
@@ -220,7 +190,6 @@ html[lang="ka"] #hero-title {
 .inquiry {
   min-width: 0;
 }
-.shipment-copy .track-trigger,
 #new-quote {
   color: #88edda;
   text-decoration: underline;
@@ -241,17 +210,6 @@ html[lang="ka"] #hero-title {
   opacity: 0.55;
   cursor: wait;
 }
-.route-controls {
-  display: flex;
-  gap: 14px;
-  align-items: end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-.route-controls label {
-  flex: auto;
-  min-width: 0;
-}
 .shipment-form select,
 #receipt input {
   width: 100%;
@@ -268,40 +226,26 @@ html[lang="ka"] #hero-title {
   background: #112440;
   color: white;
 }
-.wa-contact {
-  margin-top: 20px;
-  padding-left: 56px;
-}
-.wa-contact h3,
-#wa-options h3 {
+.wa-contact h3 {
   font-size: 14px;
   margin-bottom: 6px;
 }
-.wa-contact a,
-#wa-options a {
+.contact-row [data-chat] {
   color: #9bf3db;
   font-weight: 600;
   padding-block: 6px;
 }
-.disclosure,
-#wa-options p {
+.disclosure {
   font-size: 13px;
   line-height: 1.55;
   color: #d7ece8;
 }
-#wa-options {
-  border-top: 1px solid #ffffff33;
-  margin-top: 22px;
-  padding-top: 18px;
+#copy-code {
+  display: flex;
+  justify-content: center;
 }
-#brief-dialog h2,
-#tracking h2 {
-  font: 700 26px/1.24 var(--body);
-  letter-spacing: -0.025em;
-  text-transform: none;
-}
-#brief-dialog textarea {
-  font-family: var(--body);
+@media (max-width: 560px) {
+  #copy-code { width: 100%; }
 }
 #receipt {
   padding: 24px;
@@ -320,98 +264,6 @@ html[lang="ka"] #hero-title {
   margin: 20px 0;
   font: 600 clamp(12px, 2.9vw, 16px) monospace;
 }
-#tracking {
-  width: min(92vw, 510px);
-  padding: clamp(20px, 4vw, 36px);
-  border: 0;
-  border-radius: 16px;
-  color: var(--ink);
-  background: var(--paper);
-}
-#tracking::backdrop {
-  background: #051632aa;
-}
-#tracking h2 {
-  padding-right: 34px;
-}
-#tracking p {
-  margin: 12px 0;
-  line-height: 1.6;
-  font-size: 14px;
-  color: var(--muted);
-}
-.dismiss {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-size: 27px;
-  width: 44px;
-  height: 44px;
-}
-#track-form label {
-  display: grid;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  margin: 22px 0 14px;
-}
-#track-form input {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  font: 500 15px monospace;
-  color: inherit;
-  min-width: 0;
-  padding: 13px;
-}
-#result {
-  overflow-wrap: anywhere;
-}
-#result:not(:empty) {
-  margin-top: 20px;
-}
-#result h3 {
-  color: var(--accent);
-}
-#result ol {
-  list-style: none;
-  margin: 22px 0 0;
-  padding: 0 0 0 7px;
-}
-#result li {
-  position: relative;
-  border-left: 2px solid var(--line);
-  padding: 0 0 18px 18px;
-}
-#result li:last-child {
-  border-color: transparent;
-  padding-bottom: 0;
-}
-#result li::before {
-  content: "";
-  position: absolute;
-  left: -7px;
-  top: 4px;
-  background: var(--line);
-  border-radius: 50%;
-  width: 12px;
-  height: 12px;
-}
-#result li:first-child::before {
-  background: var(--accent);
-}
-#result time {
-  display: block;
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 5px;
-}
-#result p {
-  margin: 5px 0;
-}
 @media (max-width: 700px) {
   .footer-inner {
     flex-wrap: wrap;
@@ -421,9 +273,6 @@ html[lang="ka"] #hero-title {
   }
   #receipt input {
     padding-inline: 6px;
-  }
-  .wa-contact {
-    padding: 0;
   }
 }
 html[lang="ru"] #hero-title {
@@ -457,3 +306,63 @@ html[lang="ru"] #hero-title {
     background-color: var(--paper);
   }
 }
+
+.contact.wa-contact {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0;
+}
+.contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  border-bottom: 1px solid #ffffff30;
+  align-items: center;
+  justify-content: space-between;
+}
+.contact-row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 46px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.contact-row a:hover { text-decoration: underline; }
+.contact-row .icon { font-size: 16px; }
+@media (max-width: 360px) {
+  .contact-row { column-gap: 8px; }
+  .contact-row a { font-size: 13px; }
+}
+
+/* Use shorter scroll distances on touch screens. */
+@media (max-width: 700px), (pointer: coarse) and (max-height: 550px) {
+  .yard { --pin: clamp(195px, 30svh, 290px); }
+  .road-scene { --pin: clamp(285px, 47svh, 450px); }
+  .ocean-scene { --pin: clamp(385px, 74svh, 660px); }
+  .section-pad { padding-block: 44px; }
+  .shipment-form select { font-size: 16px; }
+  .navigation-panel a, .navigation-panel summary { min-height: 44px; }
+}
+@media (max-width: 480px) {
+  .form-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .shipment-form { gap: 16px; }
+}
+
+#mode-hint {
+  margin-top: -6px;
+  color: #c9e6e3;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.shipment-form input[type="date"] {
+  color-scheme: dark;
+  appearance: none;
+  min-height: 48px;
+}
+.shipment-form label {min-width: 0}
+.shipment-form :is(input,select,textarea) {scroll-margin-block: 20px}
+.shipment-form :user-invalid {border-color: #ffb598}
+#request-summary {overflow-wrap: anywhere; font-weight: 650; color: #99eddf}
+#receipt #copy-code {margin-top: 4px}
