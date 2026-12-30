@@ -17,19 +17,37 @@
   box-shadow: 0 1px 0 #71999942;
 }
 .yard-stage {
-  background: linear-gradient(var(--paper) 8%, #e2f4f6 42%, #c8e8ef 64%, #f8f0df 83%);
+  background: linear-gradient(#f6faf9 8%, #e2f4f6 42%, #c8e8ef 64%, #f8f0df 83%);
 }
 .horizon {
   position: absolute;
   inset: auto 0 92px;
   /* Size the panorama by height and crop its sides, keeping the sun circular. */
   height: clamp(16vw, 75% - 140px, 41vw);
-  background: url(assets/harbor-panorama.svg) calc(50% + 8vw) bottom / auto 100% no-repeat;
+  background-position: calc(50% + 8vw) bottom;
   pointer-events: none;
 }
-[data-theme="dark"] .yard-stage {
-  background: linear-gradient(var(--paper) 16%, #1b3852 51%, #487290 74%, #203a53);
+/* Crossfade the two palettes of the same SVG, leaving the dock in motion. */
+.yard-stage::before, .horizon::before, .horizon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity var(--theme-fade);
 }
+.yard-stage::before {
+  background: linear-gradient(#111c2b 16%, #1b3852 51%, #487290 74%, #203a53);
+  opacity: 0;
+}
+.horizon::before, .horizon::after {
+  background: url(assets/harbor-panorama.svg) no-repeat;
+  background-size: auto 100%;
+  background-position: inherit;
+}
+.horizon::before { color-scheme: light; }
+.horizon::after { color-scheme: dark; opacity: 0; }
+[data-theme="dark"] .yard-stage::before, [data-theme="dark"] .horizon::after { opacity: 1; }
+[data-theme="dark"] .horizon::before { opacity: 0; }
 .dock-ground {
   background: var(--paper);
   bottom: -22px;
@@ -331,8 +349,11 @@ html[lang="ru"] #hero-title {
   min-height: 46px;
   font-size: 14px;
   white-space: nowrap;
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--feedback);
 }
-.contact-row a:hover { text-decoration: underline; }
+.contact-row a:hover { text-decoration-color: currentColor; }
 .contact-row .icon { font-size: 16px; }
 @media (max-width: 360px) {
   .contact-row { column-gap: 8px; }

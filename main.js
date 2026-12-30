@@ -48,9 +48,9 @@ function renderYard(frame, dockBox) {
   const settle = glide(0.169, 0.214, progress) - glide(0.214, 0.258, progress);
   const lift = glide(0.237, 0.39, progress);
   const traverse = glide(0.33, 0.555, progress);
-  const reverse = glide(0.19, 0.59, progress);
+  const reverse = ease(0.17, 0.59, progress);
   const lower = glide(0.59, 0.74, progress);
-  const leave = glide(0.77, 1, progress);
+  const leave = ease(0.765, 1, progress);
 
   const parkedX = width * 0.30;
   const length = width * 0.45;
@@ -137,7 +137,7 @@ function renderRoad(frame, ratio, arrival) {
   const afterTurn = distanceAlongSegment(progress, turnEnd, 1, straightLength, exitSpeed, straightSpeed * 0.75);
   const turnAngle = bendTravel / bendLength * Math.PI / 2;
   const verticalTravel = laneRadius * (1 - Math.cos(turnAngle)) + afterTurn;
-  const pan = glide(0.31, 0.68, progress);
+  const pan = glide(0.34, 0.74, progress);
   const center = mix(entryCenter, width * 0.5, pan);
   const openingY = visibleHeight * 0.17;
   const cameraLift = openingY + radius + roadWidth * 0.52;
@@ -145,7 +145,8 @@ function renderRoad(frame, ratio, arrival) {
   const turnX = center - radius;
   const turnY = roadY + radius;
   const roadOpacity = ease(0.08, 0.88, arrival);
-  const frameKey = [width, height, inset, ratio, progress, roadOpacity, roadPalette.fill, roadPalette.divider].join(":");
+  // The truck moves independently. Repaint the road only when the view changes.
+  const frameKey = [width, height, ratio, center, roadY, radius, roadWidth, roadOpacity, roadPalette.fill, roadPalette.divider].join(":");
 
   if (frameKey !== lastRoadFrame) {
     lastRoadFrame = frameKey;
@@ -176,19 +177,20 @@ function renderRoad(frame, ratio, arrival) {
   }
 
   const mapIn = glide(0.2, 0.94, arrival);
-  const mapOut = glide(0.38, 0.53, progress);
+  const mapOut = ease(0.31, 0.50, progress);
   const mapOpacity = mapIn * (1 - mapOut);
-  const copy = glide(0.55, 0.70, progress);
+  const copy = ease(0.50, 0.72, progress);
   const readingOffset = Math.max(0, inset - 35) * (1 - glide(0.74, 0.98, progress));
   const mapClearance = roadWidth * 0.5 + 22;
 
   setValues(road, {
     "--road-content": copy,
-    "--road-content-y": px((1 - copy) * 21 + readingOffset),
+    "--road-content-y": px((1 - copy) * 12 + readingOffset),
     "--coverage-opacity": mapOpacity,
-    "--coverage-top": px(Math.max(inset + visibleHeight * 0.29, roadY + mapClearance)),
-    "--coverage-road-inset": px(width - center + roadWidth * 0.5),
-    "--coverage-y": px((1 - mapIn) * 14 - mapOut * 12),
+    // Keep the map at its opening size while the road turns behind it.
+    "--coverage-top": px(inset + Math.max(visibleHeight * 0.29, openingY + mapClearance)),
+    "--coverage-road-inset": px(width - entryCenter + roadWidth * 0.5),
+    "--coverage-y": px((1 - mapIn) * 9 - mapOut * 7),
     "--coverage-visibility": mapOpacity > 0.02 ? "visible" : "hidden",
   });
 
@@ -228,12 +230,12 @@ function renderLandTruck(yardFrame, roadFrame, measurements) {
 function renderOcean(frame, viewport) {
   const { progress, boundsTop, inset } = frame;
   const approach = 0.52 * ease(0.23, 1, 1 - boundsTop / viewport);
-  const opening = mix(approach, 1, ease(0, 0.17, progress));
+  const opening = mix(approach, 1, ease(0, 0.21, progress));
   const waterInset = percent(0.4285 * (1 - opening));
-  const zoomOut = ease(0, 0.34, progress);
+  const zoomOut = ease(0, 0.38, progress);
   const departure = glide(0.61, 0.85, progress);
-  const copyIn = glide(0.10, 0.27, progress);
-  const copyOut = glide(0.59, 0.71, progress);
+  const copyIn = ease(0.11, 0.31, progress);
+  const copyOut = ease(0.56, 0.72, progress);
   const readingOffset = Math.max(0, inset - 35) * (1 - glide(0.44, 0.59, progress));
   const closingCloudStart = 0.85;
   const closing = progress >= closingCloudStart;
@@ -243,17 +245,18 @@ function renderOcean(frame, viewport) {
   const clouds = closing
     ? ease(closingCloudStart, 0.95, progress)
     : ease(0.585, 0.71, progress) * (1 - ease(0.76, closingCloudStart, progress));
-  const flight = glide(0.655, 0.997, progress);
+  const flight = ease(0.64, 1, progress);
 
   setValues(ocean, {
     "--water-left": waterInset,
     "--water-right": waterInset,
     "--water-corner": px(36 * Math.sin(opening * Math.PI)),
-    "--ocean-zoom": mix(mix(2.28, 0.6, zoomOut), 0.43, departure),
+    // Interpolate magnification proportionally to keep the zoom visually even.
+    "--ocean-zoom": mix(2.28 * (0.6 / 2.28) ** zoomOut, 0.43, departure),
     "--ship-y": percent(-0.12 * departure),
     "--ocean-copy": copyIn * (1 - copyOut),
-    "--ocean-copy-y": px((1 - copyIn) * 21 - copyOut * 12 + readingOffset),
-    "--sky-coverage": glide(0.65, 0.82, progress),
+    "--ocean-copy-y": px((1 - copyIn) * 12 - copyOut * 8 + readingOffset),
+    "--sky-coverage": ease(0.64, 0.83, progress),
     "--sky-drift": percent(mix(0.024, -0.024, flight)),
     "--plane-x": percent(mix(-0.77, 0.66, flight)),
     "--plane-y": percent(mix(0.07, -0.078, flight)),
@@ -263,7 +266,7 @@ function renderOcean(frame, viewport) {
     "--cloud-x": percent(closing ? mix(0.37, -0.24, crossing) : mix(-0.34, 0.21, crossing)),
     "--cloud-y": percent(closing ? mix(0.04, -0.24, crossing) : mix(-0.34, 0.14, crossing)),
     "--cloud-scale": mix(0.92, 1.2, crossing),
-    "--shipment-blend": glide(0.89, 1, progress),
+    "--shipment-blend": ease(0.86, 1, progress),
   });
 }
 
@@ -275,23 +278,39 @@ const scenes = [yard, road, ocean].map(section => ({
 let animationFrame = null;
 let previousTime = null;
 let displayScroll = null;
+let displayVelocity = 0;
 
 function requestFrame() {
   if (animationFrame === null) animationFrame = requestAnimationFrame(updateMotion);
+}
+
+// Critically damp only the artwork. The browser remains in charge of scrolling.
+function followScroll(target, time, viewport) {
+  const gap = target - displayScroll;
+  if (displayScroll === null || Math.abs(gap) > viewport * 1.2 || Math.abs(gap) < 0.2) {
+    displayScroll = target;
+    displayVelocity = 0;
+    previousTime = null;
+    return;
+  }
+
+  const dt = previousTime === null ? 1000 / 60 : Math.min(time - previousTime, 50);
+  const rate = 0.022; // per millisecond
+  const decay = Math.exp(-rate * dt);
+  // On a reversal, discard the old direction and never travel past the target.
+  const speed = Math.min(Math.abs(displayVelocity), rate * Math.abs(gap));
+  const velocity = displayVelocity * gap > 0 ? Math.sign(gap) * speed : 0;
+  const correction = velocity - rate * gap;
+  displayScroll = target + (correction * dt - gap) * decay;
+  displayVelocity = (velocity - rate * correction * dt) * decay;
+  previousTime = time;
 }
 
 function updateMotion(time) {
   animationFrame = null;
   const viewport = window.innerHeight;
   const targetScroll = window.scrollY;
-  const elapsed = previousTime === null ? 16 : Math.min(time - previousTime, 40);
-  const blend = 1 - Math.exp(-elapsed / 63);
-  previousTime = time;
-
-  displayScroll = displayScroll === null || Math.abs(displayScroll - targetScroll) > viewport * 1.2
-    ? targetScroll
-    : mix(displayScroll, targetScroll, blend);
-  if (Math.abs(targetScroll - displayScroll) < 0.4) displayScroll = targetScroll;
+  followScroll(targetScroll, time, viewport);
   const offset = targetScroll - displayScroll;
   const headerHeight = header.offsetHeight;
 
@@ -393,6 +412,7 @@ function syncMotionPreference() {
     animationFrame = null;
     previousTime = null;
     displayScroll = null;
+    displayVelocity = 0;
     lastRoadFrame = "";
     for (const element of [yard, road, ocean, rig]) {
       element.removeAttribute("style");

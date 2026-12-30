@@ -71,6 +71,6 @@ themeToggle.addEventListener("click", () => {
     themeTransitionTimer = window.setTimeout(() => {
       root.classList.remove("theme-changing");
       window.dispatchEvent(new Event("crosswaythemechange"));
-    }, 440);
+    }, 540);
   }
 });

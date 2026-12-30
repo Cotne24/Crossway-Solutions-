@@ -82,6 +82,10 @@
   --body: Inter, "Noto Sans Georgian", Arial, sans-serif;
   --outer: clamp(22px, 5.65vw, 100px);
   --header-height: 78px;
+  --ease-out: cubic-bezier(.2, .65, .3, 1);
+  --ease-in-out: cubic-bezier(.36, 0, .64, 1);
+  --feedback: 240ms var(--ease-out);
+  --theme-fade: 460ms var(--ease-in-out);
 }
 
 :root[data-theme="dark"] {
@@ -444,27 +448,57 @@ p, h1, h2, h3, figure, dl, dd { margin: 0; }
 [data-theme="dark"] .theme-moon { opacity: 0; transform: rotate(35deg) scale(0.65); }
 [data-theme="dark"] .theme-sun { opacity: 1; transform: rotate(0) scale(1); }
 
+:is(.button, .back-link, .navigation a, .header-inner summary, .language-options a,
+    .theme-toggle, .country-step, .scroll-arrow, .coverage-control select) {
+  transition: color var(--feedback), background-color var(--feedback), border-color var(--feedback),
+    box-shadow var(--feedback), opacity var(--feedback);
+}
+.services-chevron, .language-chevron, .menu-glyph::before, .menu-glyph::after {
+  transition: transform 300ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .button-primary:hover { box-shadow: 0 4px 12px #00645726; }
+  .country-step:hover, .coverage-control select:hover { border-color: var(--accent); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .services-menu[open] > .services-options,
+  .language-control[open] > .language-options {
+    animation: panel-in 250ms var(--ease-out);
+  }
+  @media (max-width: 960px) {
+    .navigation-menu[open] > .navigation-panel { animation: panel-in 250ms var(--ease-out); }
+  }
+  @keyframes panel-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
   .theme-changing {
-    --theme-fade: 320ms ease-in-out;
     transition: --road-fill var(--theme-fade), --road-divider var(--theme-fade);
   }
 
   .theme-changing :is(body, main, .site-header, .header-inner, .yard, .road-scene, .ocean-stage, .shipment,
     .navigation-panel, .services-options, .language-options, .theme-toggle, .button, .navigation-toggle,
-    .language-control summary, .scroll-arrow, .yard-intro p, .milestones, .milestones li,
-    .milestones p, .heading-punctuation, .milestone-number, .coverage-layout, .coverage-control select) {
+    .language-control summary, .scroll-link, .scroll-arrow, .yard-intro p, .milestones, .milestones li,
+    .milestones p, .heading-punctuation, .milestone-number, .coverage-layout, .coverage-control select,
+    .country-step, .dock-ground, .road-graphics, .site-footer, .motion-toggle,
+    .yard .eyebrow, #hero-title [data-copy="heroLine2"]) {
     transition: background-color var(--theme-fade), color var(--theme-fade), border-color var(--theme-fade);
   }
 
-  .theme-changing .coverage-map { transition: background-color var(--theme-fade), opacity 300ms ease; }
+  /* The bottom strip and the second accent stripe extend past their boxes. */
+  .theme-changing :is(.yard-bottom, .eyebrow-dot) {
+    transition: background-color var(--theme-fade), box-shadow var(--theme-fade);
+  }
+
+  .theme-changing .coverage-map { transition: background-color var(--theme-fade), opacity 420ms var(--ease-out); }
   .theme-changing :is(.coverage-shapes path, .coverage-leaders line, .coverage-leaders circle) {
     transition: fill var(--theme-fade), stroke var(--theme-fade);
   }
 
   .theme-changing .brand img { transition: filter var(--theme-fade); }
   .theme-changing :is(.theme-moon, .theme-sun) {
-    transition: opacity 220ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 300ms ease, transform 420ms var(--ease-out);
   }
 }
 
@@ -484,10 +518,9 @@ p, h1, h2, h3, figure, dl, dd { margin: 0; }
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
-  transition: color 180ms ease, background 180ms ease, border-color 180ms ease;
 }
 
-.action-arrow { transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.action-arrow { transition: transform 320ms var(--ease-out); }
 .button:hover .action-arrow { transform: translate(2px, -2px); }
 .back-link:hover .action-arrow { transform: translateY(-3px); }
 
@@ -576,7 +609,7 @@ p, h1, h2, h3, figure, dl, dd { margin: 0; }
 
 .yard {
   --scene-height: clamp(650px, calc(100svh - var(--header-height)), 900px);
-  --pin: clamp(485px, 86svh, 900px);
+  --pin: clamp(580px, 103svh, 1080px);
   background: var(--paper);
 }
 
@@ -677,7 +710,6 @@ h2 { font-size: clamp(58px, 7.6vw, 115px); }
   border: 1px solid var(--line);
   border-radius: 50%;
   color: var(--accent);
-  transition: background-color 180ms, color 180ms;
 }
 
 .scroll-arrow .icon { font-size: 17px; }
@@ -799,7 +831,7 @@ h2 { font-size: clamp(58px, 7.6vw, 115px); }
 
 .road-scene {
   --scene-height: clamp(620px, calc(100svh - var(--header-height)), 970px);
-  --pin: clamp(515px, 92svh, 920px);
+  --pin: clamp(620px, 110svh, 1100px);
   --anchor-progress: 0.73;
   background: var(--paper);
 }
@@ -886,7 +918,7 @@ h2 { font-size: clamp(58px, 7.6vw, 115px); }
   border-radius: 8px;
   background: var(--map-water);
   opacity: 0;
-  transition: opacity 300ms ease;
+  transition: opacity 420ms var(--ease-out);
 }
 
 .coverage-map.is-ready { opacity: 1; }
@@ -904,13 +936,13 @@ h2 { font-size: clamp(58px, 7.6vw, 115px); }
   fill: #53ab9e;
   stroke: var(--map-border);
   cursor: pointer;
-  transition: fill 200ms ease;
+  transition: fill 360ms var(--ease-in-out);
 }
 
 .coverage-country:hover { fill: #318d80; }
 .coverage-country.is-selected { fill: var(--map-selected); }
 .coverage-pin { pointer-events: none; }
-.coverage-map.is-ready .coverage-pin { transition: transform 420ms cubic-bezier(.22, 1, .36, 1); }
+.coverage-map.is-ready .coverage-pin { transition: transform 580ms cubic-bezier(.32, .04, .22, 1); }
 .coverage-pin circle:first-child { fill: #f9fffa9e; }
 .coverage-pin circle:last-of-type { fill: #084e47; stroke: white; stroke-width: 2; }
 
@@ -924,7 +956,7 @@ h2 { font-size: clamp(58px, 7.6vw, 115px); }
   stroke: #6f8786;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
-  transition: stroke 180ms ease, fill 180ms ease;
+  transition: stroke var(--feedback), fill var(--feedback);
 }
 .coverage-flag:hover .coverage-flag-frame,
 .coverage-flag.is-selected .coverage-flag-frame { fill: #d4eee6; stroke: #096b60; stroke-width: 2; }
@@ -981,7 +1013,7 @@ h2 { font-size: clamp(58px, 7.6vw, 115px); }
 
 .ocean-scene {
   --scene-height: clamp(645px, calc(100svh - var(--header-height)), 970px);
-  --pin: clamp(760px, 149svh, 1560px);
+  --pin: clamp(900px, 176svh, 1850px);
   --anchor-progress: 0.44;
   background: #092c60;
   color: white;
@@ -1206,6 +1238,14 @@ h2 { font-size: clamp(58px, 7.6vw, 115px); }
 }
 
 .shipment-form textarea { resize: vertical; }
+.shipment-form :is(input, textarea, select) {
+  transition: border-color var(--feedback), background-color var(--feedback), box-shadow var(--feedback);
+}
+.shipment-form :is(input, textarea, select):focus {
+  background-color: #ffffff1f;
+  border-color: #8de9d6;
+  box-shadow: 0 0 0 3px #8de9d622;
+}
 .shipment-form :is(input, textarea)::placeholder { color: #dcefeb; opacity: 1; }
 .shipment-options summary {
   display: flex;
@@ -1236,9 +1276,9 @@ h2 { font-size: clamp(58px, 7.6vw, 115px); }
 .back-link { display: inline-flex; gap: 9px; align-items: center; font-size: 12px; font-weight: 700; }
 
 .motion-on [data-reveal] {
-  opacity: 0.7;
-  transform: translateY(16px);
-  transition: opacity 720ms ease-out, transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.78;
+  transform: translateY(10px);
+  transition: opacity 740ms var(--ease-out), transform 900ms var(--ease-out);
 }
 
 .motion-on [data-reveal].is-visible,
@@ -1580,7 +1620,8 @@ html:not(.motion-on) .ocean-shade { background: linear-gradient(#06152da8, #0615
 .mobile-motion .dock {
   container-type: inline-size;
   --unit: 1vw;
-  --loading: 7.4s ease-in-out infinite var(--play, paused);
+  --loading: 11.6s var(--ease-in-out) infinite var(--play, paused);
+  --pull-away: cubic-bezier(.4, 0, .72, .62);
   --transfer: calc(-24 * var(--unit));
   --travel: calc(75 * var(--unit));
   --deck: calc(var(--dock-depth) - 2.6 * var(--unit));
@@ -1618,28 +1659,35 @@ html:not(.motion-on) .ocean-shade { background: linear-gradient(#06152da8, #0615
   0%, 16%, 100% { transform: translate(0, -100%); }
   26% { transform: translate(0, -142%); }
   46% { transform: translate(var(--transfer), -142%); }
-  58%, 67% { transform: translate(var(--transfer), var(--deck)); }
-  87% { transform: translate(calc(var(--transfer) + var(--travel)), var(--deck)); }
-  88% { transform: translate(calc(var(--transfer) + var(--travel)), -100%); }
+  58% { transform: translate(var(--transfer), var(--deck)); }
+  67% { transform: translate(var(--transfer), var(--deck)); animation-timing-function: var(--pull-away); }
+  87% { transform: translate(calc(var(--transfer) + var(--travel)), var(--deck)); opacity: 1; }
+  /* Reset beyond the edge, then gently reveal the next container on the stack. */
+  88% { transform: translate(calc(var(--transfer) + var(--travel)), -100%); opacity: 0; }
+  89% { transform: translate(10%, -100%); opacity: 0; }
+  99% { transform: translate(0, -100%); opacity: 1; }
 }
 @keyframes collect-load {
   0%, 18%, 87%, 100% { transform: translateX(var(--travel)); }
-  46%, 67% { transform: translateX(0); }
+  46% { transform: translateX(0); }
+  67% { transform: translateX(0); animation-timing-function: var(--pull-away); }
 }
 
 .mobile-motion .road-graphics, .mobile-motion .ocean-surface { overflow: hidden; }
 .mobile-motion .overhead-truck {
   left: 0;
-  animation: drive 4.8s linear -1.5s infinite var(--play, paused);
+  animation: drive 7.6s linear -2.4s infinite var(--play, paused);
 }
 @keyframes drive {
   from { transform: translate(-68px, -50%) rotate(-90deg); }
   to { transform: translate(calc(100vw + 46px), -50%) rotate(-90deg); }
 }
-.mobile-motion .ocean-image { animation: sail 12s linear -4s infinite var(--play, paused); }
+.mobile-motion .ocean-image { animation: sail 19.5s linear -6.5s infinite var(--play, paused); }
 @keyframes sail {
   0% { transform: translateY(58%) scale(.56); opacity: 0; }
-  16%, 84% { opacity: 1; }
+  5%, 95% { opacity: .15; }
+  13%, 87% { opacity: .85; }
+  18%, 82% { opacity: 1; }
   100% { transform: translateY(-58%) scale(.56); opacity: 0; }
 }
 
