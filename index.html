@@ -3,62 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f4ef">
-  <meta name="description" content="Crossway Solutions გეგმავს საერთაშორისო საავტომობილო და საზღვაო გადაზიდვებს და ტვირთის სტატუსის შესახებ ინფორმაციას გაწვდით.">
-  <title>Crossway Solutions | საერთაშორისო გადაზიდვები</title>
-  <script>
-    (() => {
-      const root = document.documentElement;
-      let savedTheme;
-      try { savedTheme = localStorage.getItem("crossway-theme"); } catch {}
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      root.dataset.theme = savedTheme === "dark" || (!savedTheme && prefersDark) ? "dark" : "light";
-
-      const navigation = performance.getEntriesByType("navigation")[0];
-      if (navigation?.type === "back_forward" || (location.hash && location.hash !== "#top")) return;
-
-      const loading = new AbortController();
-      const { signal } = loading;
-      const openedAt = performance.now();
-      const deadline = window.setTimeout(dismissLoader, 3000);
-      let revealTimer;
-
-      function dismissLoader() {
-        root.classList.remove("is-loading");
-        window.clearTimeout(deadline);
-        window.clearTimeout(revealTimer);
-        loading.abort();
-      }
-
-      root.classList.add("is-loading");
-      document.addEventListener("DOMContentLoaded", async () => {
-        const images = document.querySelectorAll(".site-loader img, .yard img[fetchpriority='high']");
-        await Promise.allSettled(Array.from(images, image => image.decode()));
-        if (!signal.aborted) {
-          const remaining = Math.max(0, 1200 - (performance.now() - openedAt));
-          revealTimer = window.setTimeout(dismissLoader, remaining);
-        }
-      }, { once: true, signal });
-
-      window.addEventListener("pointerdown", dismissLoader, { once: true, signal });
-      window.addEventListener("focusin", dismissLoader, { once: true, signal });
-      window.addEventListener("pagehide", dismissLoader, { once: true, signal });
-    })();
-  </script>
+  <meta name="theme-color" content="#f6faf9">
+  <meta name="description" content="მოითხოვეთ საერთაშორისო საავტომობილო და საზღვაო გადაზიდვის ფასი. შეამოწმეთ შეთავაზება და ტვირთის სტატუსი პირადი კოდით.">
+  <title>საერთაშორისო გადაზიდვები — ავტო და საზღვაო | Crossway Solutions</title>
+  <script src="theme.js"></script>
   <link rel="preload" href="assets/noto-georgian.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="portal.css">
+  <link rel="icon" href="assets/mark.svg">
+  <!-- search-metadata -->
+  <script src="translations.js" defer></script>
   <script src="locales.js" defer></script>
   <script src="header.js" defer></script>
   <script src="coverage-map.js" defer></script>
   <script src="main.js" defer></script>
+  <script src="portal.js" defer></script>
 </head>
 <body id="top">
-  <div class="site-loader" hidden aria-hidden="true">
-    <div class="site-loader-content">
-      <img src="assets/crossway-logo.webp" width="1254" height="366" alt="" fetchpriority="high">
-      <div class="site-loader-track"></div>
-    </div>
-  </div>
   <a class="skip-link" href="#main" data-copy="skip">მთავარ შინაარსზე გადასვლა</a>
 
   <header class="site-header">
@@ -80,15 +41,16 @@
                 </ul>
               </details>
             </li>
-            <li><a href="#coverage" data-copy="navCoverage">გადაზიდვის ქვეყნები</a></li>
+            <li><a href="#coverage" data-copy="navCoverage">ქვეყნები</a></li>
             <li><a href="#contact" data-copy="navContact">კონტაქტი</a></li>
+            <li><button class="nav-track" type="button" data-track data-copy="track">სტატუსის ნახვა</button></li>
           </ul>
         </details>
       </nav>
       <div class="header-actions">
-        <a class="button button-primary header-shipment" href="#shipment" aria-label="დაგეგმეთ გადაზიდვა" data-label="plan">
-          <span class="shipment-label-full" data-copy="plan">დაგეგმეთ გადაზიდვა</span>
-          <span class="shipment-label-compact" data-copy="navShipment">გადაზიდვა</span>
+        <a class="button button-primary header-shipment" href="#shipment" aria-label="ფასის მოთხოვნა" data-label="plan">
+          <span class="shipment-label-full" data-copy="plan">ფასის მოთხოვნა</span>
+          <span class="shipment-label-compact" data-copy="navShipment">ფასი</span>
         </a>
         <details class="language-control" id="site-language">
           <summary aria-labelledby="language-label language-current">
@@ -114,19 +76,25 @@
     <div class="land-journey">
       <section class="yard scene" id="road-freight" aria-labelledby="hero-title">
         <div class="yard-stage scene-stage">
+          <div class="horizon" aria-hidden="true"></div>
           <div class="shell yard-layout">
             <div class="yard-copy">
               <div>
-                <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-copy="freightLogistics">საერთაშორისო ლოგისტიკა</span></p>
-                <h1 id="hero-title"><span data-copy="heroLine1">სახმელეთო</span><br><span data-copy="heroLine2">გადაზიდვები</span><span class="heading-punctuation" aria-hidden="true">.</span></h1>
+                <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-copy="freightLogistics">საქართველო • სახმელეთო და საზღვაო</span></p>
+                <h1 id="hero-title"><span data-copy="heroLine1">საერთაშორისო</span><br><span data-copy="heroLine2">გადაზიდვები</span><span class="heading-punctuation" aria-hidden="true">.</span></h1>
               </div>
               <div class="yard-intro">
-                <p data-copy="heroDescription">პარტნიორ გადამზიდავებთან ერთად ვგეგმავთ სრული მანქანით გადაზიდვას და გზაში ტვირთის სტატუსს გაცნობებთ.</p>
-                <a class="button button-primary" href="#shipment"><span data-copy="plan">დაგეგმეთ გადაზიდვა</span><span class="icon action-arrow" aria-hidden="true">arrow_outward</span></a>
+                <p data-copy="heroDescription">თქვენი ტვირთისთვის შევარჩევთ მანქანას ან კონტეინერს. მოგვწერეთ მარშრუტი და ტვირთის წონა ფასის დასაზუსტებლად.</p>
+                <a class="button button-primary" href="#shipment"><span data-copy="plan">ფასის მოთხოვნა</span><span class="icon action-arrow" aria-hidden="true">arrow_outward</span></a>
+                <button class="track-trigger" type="button" data-track>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+                  <span data-copy="track">სტატუსის ნახვა</span>
+                </button>
               </div>
             </div>
             <div class="yard-bottom">
-              <a class="scroll-link" href="#coverage"><span class="scroll-arrow" aria-hidden="true"><span class="icon">arrow_downward</span></span><span data-copy="scroll">გადაზიდვის ეტაპები</span></a>
+              <a class="scroll-link" href="#coverage"><span class="scroll-arrow" aria-hidden="true"><span class="icon">arrow_downward</span></span><span data-copy="scroll">გადაზიდვის ქვეყნები</span></a>
+              <div class="yard-index" aria-hidden="true"><b>01</b> / 03</div>
               <div class="motion-meter" aria-hidden="true"><span></span></div>
             </div>
           </div>
@@ -272,8 +240,8 @@
     <section class="shipment section-pad" id="shipment" aria-labelledby="shipment-title">
       <div class="shell shipment-grid">
         <div class="shipment-copy" data-reveal>
-          <h2 id="shipment-title"><span data-copy="shipmentLine1">გადაზიდვის</span><br><span data-copy="shipmentLine2">დაგეგმვა</span></h2>
-          <p data-copy="shipmentDescription">მიუთითეთ მარშრუტი, ტვირთის სახეობა და წონა. დააკოპირეთ ან ჩამოტვირთეთ მონაცემები და თავად გაუგზავნეთ ჩვენს გუნდს.</p>
+          <h2 id="shipment-title"><span data-copy="shipmentLine1">ფასის</span><br><span data-copy="shipmentLine2">მოთხოვნა</span></h2>
+          <p data-copy="shipmentDescription">მიუთითეთ მარშრუტი, ტვირთის წონა და ზომები. მოთხოვნის გაგზავნის შემდეგ მიიღებთ პირად კოდს ფასისა და სტატუსის შესამოწმებლად.</p>
           <div class="contact" id="contact">
             <span class="contact-icon" aria-hidden="true"><span class="icon">phone</span></span>
             <div>
@@ -284,9 +252,28 @@
               </div>
             </div>
           </div>
+          <div class="wa-contact">
+            <h3>WhatsApp</h3>
+            <div class="contact-numbers">
+              <a data-chat="995596101024" target="_blank" rel="noopener noreferrer">+995 596 101 024 <span class="icon" aria-hidden="true">arrow_outward</span></a>
+              <a data-chat="995555308060" target="_blank" rel="noopener noreferrer">+995 555 308 060 <span class="icon" aria-hidden="true">arrow_outward</span></a>
+            </div>
+          </div>
+          <button class="track-trigger" type="button" data-track data-copy="track">სტატუსის ნახვა</button>
         </div>
+        <div class="inquiry">
         <form class="shipment-form" id="shipment-form" method="post" data-reveal>
+          <div class="route-controls">
+          <label><span data-copy="mode">გადაზიდვის ტიპი</span>
+            <select name="mode">
+              <option value="ftl" data-copy="ftl">სრული მანქანა (FTL)</option>
+              <option value="fcl" data-copy="fcl">სრული კონტეინერი (FCL)</option>
+              <option value="lcl" data-copy="lcl">ნაკრები ტვირთი (LCL)</option>
+              <option value="unsure" data-copy="unsure">მჭირდება რჩევა</option>
+            </select>
+          </label>
           <button class="swap-route" type="button"><span aria-hidden="true">⇄</span> <span data-copy="swap">ადგილების გაცვლა</span></button>
+          </div>
           <div class="form-row">
             <label><span data-copy="pickup">აღების ადგილი</span>
               <input name="pickup" type="text" placeholder="ქალაქი და ქვეყანა" data-placeholder="cityHint" autocomplete="off" maxlength="140" required>
@@ -298,26 +285,50 @@
           <label><span data-copy="cargo">რას გზავნით?</span>
             <textarea name="cargo" rows="3" placeholder="მაგ. კერამიკული ფილები, 21 ტონა" data-placeholder="cargoHint" maxlength="1500" required></textarea>
           </label>
-          <details class="shipment-options">
-            <summary><span data-copy="shipmentExtra">თარიღისა და საკონტაქტო მონაცემების დამატება</span><span class="icon" aria-hidden="true">expand_more</span></summary>
-            <div class="shipment-option-fields">
-              <label><span data-copy="timing">სასურველი თარიღი</span>
-                <input name="timing" type="text" placeholder="მაგ. 15 ივნისი" data-placeholder="timingHint" maxlength="140">
-              </label>
-              <label><span data-copy="contactDetail">ელფოსტა ან ტელეფონი</span>
-                <input name="contact" type="text" maxlength="160">
-              </label>
-            </div>
-          </details>
+          <div class="form-row">
+            <label><span data-copy="timing">სასურველი თარიღი (არასავალდებულო)</span>
+              <input name="timing" type="text" data-placeholder="timingHint" maxlength="140">
+            </label>
+            <label><span data-copy="contactDetail">ელფოსტა ან ტელეფონი</span>
+              <input name="contact" type="text" maxlength="160" aria-required="true" autocomplete="off">
+            </label>
+          </div>
+          <p class="disclosure" data-copy="consent">გაგზავნით ეთანხმებით მონაცემების შენახვას და თქვენთან დაკავშირებას ამ მოთხოვნასთან დაკავშირებით. ეს ჯავშანი არ არის.</p>
+          <button class="button button-light" type="submit" value="send" id="send" data-copy="send" disabled>მოთხოვნის გაგზავნა</button>
           <div class="brief-actions">
-            <button type="submit" value="review" class="button button-light" data-copy="review">მონაცემების ნახვა</button>
-            <button class="button brief-download" type="submit"><span data-copy="download">მონაცემების ჩამოტვირთვა</span><span class="icon download-icon" aria-hidden="true">download</span></button>
+            <button type="submit" value="review" class="button brief-download" data-copy="review">მონაცემების ნახვა</button>
+            <button type="submit" value="wa" class="button brief-download">WhatsApp <span class="icon" aria-hidden="true">arrow_outward</span></button>
+            <button type="submit" value="download" class="button brief-download"><span data-copy="download">ჩამოტვირთვა</span><span class="icon download-icon" aria-hidden="true">download</span></button>
           </div>
           <p class="form-status" id="form-status" aria-live="polite"></p>
         </form>
+        <section id="receipt" hidden tabindex="-1">
+          <h3 data-copy="saved">მოთხოვნა მიღებულია</h3>
+          <p data-copy="saveCode">შეინახეთ ეს პირადი კოდი. კოდის მფლობელს შეუძლია ფასისა და სტატუსის ნახვა.</p>
+          <input readonly data-label="code">
+          <div class="brief-actions">
+            <button class="button button-light" id="copy-code" data-copy="copyCode">კოდის კოპირება</button>
+            <button class="button brief-download" data-track data-copy="track">სტატუსის ნახვა</button>
+          </div>
+          <p role="status"></p>
+          <button class="track-trigger" id="new-quote" data-copy="newQuote">ახალი მოთხოვნა</button>
+        </section>
+        </div>
       </div>
     </section>
   </main>
+  <dialog id="tracking" aria-labelledby="track-title">
+    <button class="dismiss" data-label="closeBrief" type="button">×</button>
+    <h2 id="track-title" data-copy="trackingTitle">ფასი და სტატუსი</h2>
+    <p data-copy="trackHelp">შეიყვანეთ მოთხოვნის კოდი გუნდის მიერ გამოქვეყნებული განახლებების სანახავად.</p>
+    <form id="track-form" method="post">
+      <label><span data-copy="code">პირადი კოდი</span>
+        <input name="ref" maxlength="40" required autocomplete="off" placeholder="CW-…" spellcheck="false">
+      </label>
+      <button class="button button-primary" data-copy="lookup">შემოწმება</button>
+    </form>
+    <div id="result" role="status"></div>
+  </dialog>
   <dialog id="brief-dialog" aria-labelledby="brief-heading">
     <h2 id="brief-heading" data-copy="review">მონაცემების ნახვა</h2>
     <textarea readonly rows="10" aria-labelledby="brief-heading" dir="auto"></textarea>
@@ -326,6 +337,15 @@
       <form method="dialog"><button class="button brief-download" data-copy="closeBrief">დახურვა</button></form>
     </div>
     <p role="status"></p>
+    <div id="wa-options">
+      <h3>WhatsApp</h3>
+      <p data-copy="whatsappHelp">აირჩიეთ ნომერი. WhatsApp-ში ტექსტი გაიხსნება გაგზავნამდე. პირადი კოდის მისაღებად გამოიყენეთ საიტის ფორმა.</p>
+      <p data-copy="waLong" hidden>გრძელი ტექსტისთვის გამოიყენეთ კოპირება და ჩასვით ტექსტი ჩატში.</p>
+      <div class="contact-numbers">
+        <a data-chat="995596101024" target="_blank" rel="noopener noreferrer">+995 596 101 024 <span class="icon" aria-hidden="true">arrow_outward</span></a>
+        <a data-chat="995555308060" target="_blank" rel="noopener noreferrer">+995 555 308 060 <span class="icon" aria-hidden="true">arrow_outward</span></a>
+      </div>
+    </div>
   </dialog>
 
   <footer class="site-footer">
@@ -334,6 +354,7 @@
         <img src="assets/crossway-logo.webp" width="1254" height="366" alt="">
       </a>
       <small>© Crossway Solutions</small>
+      <button class="nav-track" data-track data-copy="track">სტატუსის ნახვა</button>
       <a class="back-link" href="#top"><span data-copy="back">გვერდის დასაწყისში</span><span class="icon action-arrow" aria-hidden="true">arrow_upward</span></a>
     </div>
   </footer>

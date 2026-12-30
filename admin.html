@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Operations | Crossway Solutions</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+  <script defer src="translations.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <a href="./?lang=en" class="brand"><img src="assets/crossway-logo.webp" alt="Crossway Solutions home"></a>
+      <span>Operations</span>
+      <button id="logout" hidden>Sign out</button>
+    </div>
+  </header>
+  <main class="shell">
+    <form id="login" method="post">
+      <p class="eyebrow">Crossway Solutions</p>
+      <h1>Staff sign in</h1>
+      <label>Admin key<input type="password" name="key" required autocomplete="current-password"></label>
+      <button class="button button-primary">Sign in</button>
+    </form>
+    <p id="notice" role="status"></p>
+    <section id="workspace" hidden>
+      <div class="title"><h1>Freight desk</h1><button id="refresh">Refresh</button></div>
+      <div class="stats">
+        <div>New requests<strong id="incoming"></strong></div>
+        <div>Quoted<strong id="priced"></strong></div>
+        <div>Active shipments<strong id="moving"></strong></div>
+      </div>
+      <div class="columns">
+        <section class="panel">
+          <div class="filters">
+            <input type="search" id="search" aria-label="Search requests" placeholder="Search route, code or contact">
+            <select id="filter" aria-label="Filter by status"><option value="">All statuses</option></select>
+          </div>
+          <div id="queue"></div>
+        </section>
+        <section class="panel" id="record" hidden>
+          <p class="eyebrow" id="mode"></p>
+          <h2 id="route"></h2>
+          <p id="reference"></p>
+          <dl id="details"></dl>
+          <form id="edit" method="post">
+            <div class="terms">
+              <label>Status<select name="status"></select></label>
+              <label>Price<input name="amount" type="number" min="0.01" max="9999999999.99" step="0.01" placeholder="—"></label>
+              <label>Currency<select name="currency"><option>GEL</option><option>USD</option><option>EUR</option></select></label>
+            </div>
+            <label>Customer update (optional)<textarea name="note" rows="3" maxlength="300" placeholder="e.g. Arrived at the port of Poti."></textarea></label>
+            <p>Anyone with the code can see the price, status and update. Leave out personal details. Contact the customer separately to notify them.</p>
+            <button class="button button-primary">Publish update</button>
+          </form>
+          <p id="feedback" role="status"></p>
+          <h3>Update history</h3>
+          <ol id="history"></ol>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

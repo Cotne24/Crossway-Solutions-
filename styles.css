@@ -1299,7 +1299,7 @@ html[lang="ru"] .shipment-copy h2 { font-size: clamp(46px, 5vw, 90px); }
   .road-layout { column-gap: 20%; }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .navigation-toggle {
     display: grid;
     width: 44px;

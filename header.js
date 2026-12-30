@@ -3,7 +3,7 @@ const navigationMenu = sectionNavigation.querySelector(".navigation-menu");
 const navigationToggle = navigationMenu.querySelector(".navigation-toggle");
 const servicesMenu = sectionNavigation.querySelector(".services-menu");
 const servicesToggle = servicesMenu.querySelector("summary");
-const compactNavigation = window.matchMedia("(max-width: 860px)");
+const compactNavigation = window.matchMedia("(max-width: 960px)");
 
 function closeSectionMenus() {
   servicesMenu.open = false;
@@ -53,7 +53,7 @@ let themeTransitionTimer;
 function syncThemeButton() {
   const dark = document.documentElement.dataset.theme === "dark";
   themeToggle.setAttribute("aria-pressed", String(dark));
-  themeColor.content = dark ? "#111c2b" : "#f5f4ef";
+  themeColor.content = dark ? "#111c2b" : "#f6faf9";
 }
 
 syncThemeButton();

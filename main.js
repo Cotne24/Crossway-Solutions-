@@ -442,8 +442,14 @@ shipmentForm.addEventListener("submit", (event) => {
     }
   }
 
+  const mode = fields.get("mode");
+  if (event.submitter?.value === "send" || !event.submitter) {
+    sendRequest({pickup, delivery, cargo, timing, contact, mode, lang:document.documentElement.lang});
+    return;
+  }
   const lines = [
     activeTranslation.briefTitle,
+    activeTranslation[mode],
     "",
     `${activeTranslation.pickup}: ${pickup}`,
     `${activeTranslation.delivery}: ${delivery}`,
@@ -454,11 +460,15 @@ shipmentForm.addEventListener("submit", (event) => {
   if (timing) lines.push("", `${activeTranslation.timing}: ${timing}`);
   if (contact) lines.push("", `${activeTranslation.contactDetail}: ${contact}`);
 
-  if (event.submitter?.value === "review") {
+  if (event.submitter.value !== "download") {
     preview.value = lines.join("\n");
     copyStatus.textContent = "";
     formStatus.textContent = "";
+    setChatLinks(briefDialog, preview.value);
     briefDialog.showModal();
+    if (event.submitter.value === "wa") {
+      briefDialog.querySelector("[data-chat]").focus();
+    }
     return;
   }
 
