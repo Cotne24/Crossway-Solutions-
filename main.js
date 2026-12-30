@@ -396,6 +396,28 @@ if (initialAnchor?.classList.contains("scene-anchor")) {
 const shipmentForm = document.querySelector("#shipment-form");
 const formStatus = document.querySelector("#form-status");
 shipmentForm.noValidate = true;
+const briefDialog = document.querySelector("#brief-dialog");
+const preview = briefDialog.querySelector("textarea");
+const copyStatus = briefDialog.querySelector('[role="status"]');
+
+shipmentForm.querySelector(".swap-route").addEventListener("click", () => {
+  const { pickup, delivery } = shipmentForm.elements;
+  [pickup.value, delivery.value] = [delivery.value, pickup.value];
+  for (const field of [pickup, delivery]) field.setCustomValidity("");
+  formStatus.textContent = "";
+  pickup.focus();
+});
+
+briefDialog.querySelector("#copy-brief").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(preview.value);
+    copyStatus.textContent = activeTranslation.copied;
+  } catch {
+    preview.focus();
+    preview.select();
+    copyStatus.textContent = activeTranslation.manualCopy;
+  }
+});
 
 shipmentForm.addEventListener("input", (event) => {
   event.target.setCustomValidity("");
@@ -431,6 +453,14 @@ shipmentForm.addEventListener("submit", (event) => {
   ];
   if (timing) lines.push("", `${activeTranslation.timing}: ${timing}`);
   if (contact) lines.push("", `${activeTranslation.contactDetail}: ${contact}`);
+
+  if (event.submitter?.value === "review") {
+    preview.value = lines.join("\n");
+    copyStatus.textContent = "";
+    formStatus.textContent = "";
+    briefDialog.showModal();
+    return;
+  }
 
   const brief = new Blob([lines.join("\n") + "\n"], { type: "text/plain;charset=utf-8" });
   const briefUrl = URL.createObjectURL(brief);

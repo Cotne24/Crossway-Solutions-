@@ -121,7 +121,7 @@
                 <h1 id="hero-title"><span data-copy="heroLine1">სახმელეთო</span><br><span data-copy="heroLine2">გადაზიდვები</span><span class="heading-punctuation" aria-hidden="true">.</span></h1>
               </div>
               <div class="yard-intro">
-                <p data-copy="heroDescription">თქვენი ტვირთისთვის ვგეგმავთ საერთაშორისო გადაზიდვას და გზაში მისი სტატუსის შესახებ ინფორმაციას გაწვდით.</p>
+                <p data-copy="heroDescription">პარტნიორ გადამზიდავებთან ერთად ვგეგმავთ სრული მანქანით გადაზიდვას და გზაში ტვირთის სტატუსს გაცნობებთ.</p>
                 <a class="button button-primary" href="#shipment"><span data-copy="plan">დაგეგმეთ გადაზიდვა</span><span class="icon action-arrow" aria-hidden="true">arrow_outward</span></a>
               </div>
             </div>
@@ -273,7 +273,7 @@
       <div class="shell shipment-grid">
         <div class="shipment-copy" data-reveal>
           <h2 id="shipment-title"><span data-copy="shipmentLine1">გადაზიდვის</span><br><span data-copy="shipmentLine2">დაგეგმვა</span></h2>
-          <p data-copy="shipmentDescription">მიუთითეთ მარშრუტი და მოკლედ აღწერეთ ტვირთი. შემდეგ ჩამოტვირთეთ შევსებული ინფორმაცია და გაუზიარეთ ჩვენს გუნდს.</p>
+          <p data-copy="shipmentDescription">მიუთითეთ მარშრუტი, ტვირთის სახეობა და წონა. დააკოპირეთ ან ჩამოტვირთეთ მონაცემები და თავად გაუგზავნეთ ჩვენს გუნდს.</p>
           <div class="contact" id="contact">
             <span class="contact-icon" aria-hidden="true"><span class="icon">phone</span></span>
             <div>
@@ -286,6 +286,7 @@
           </div>
         </div>
         <form class="shipment-form" id="shipment-form" method="post" data-reveal>
+          <button class="swap-route" type="button"><span aria-hidden="true">⇄</span> <span data-copy="swap">ადგილების გაცვლა</span></button>
           <div class="form-row">
             <label><span data-copy="pickup">აღების ადგილი</span>
               <input name="pickup" type="text" placeholder="ქალაქი და ქვეყანა" data-placeholder="cityHint" autocomplete="off" maxlength="140" required>
@@ -308,12 +309,24 @@
               </label>
             </div>
           </details>
-          <button class="button button-light" type="submit"><span data-copy="download">მონაცემების ჩამოტვირთვა</span><span class="icon download-icon" aria-hidden="true">download</span></button>
+          <div class="brief-actions">
+            <button type="submit" value="review" class="button button-light" data-copy="review">მონაცემების ნახვა</button>
+            <button class="button brief-download" type="submit"><span data-copy="download">მონაცემების ჩამოტვირთვა</span><span class="icon download-icon" aria-hidden="true">download</span></button>
+          </div>
           <p class="form-status" id="form-status" aria-live="polite"></p>
         </form>
       </div>
     </section>
   </main>
+  <dialog id="brief-dialog" aria-labelledby="brief-heading">
+    <h2 id="brief-heading" data-copy="review">მონაცემების ნახვა</h2>
+    <textarea readonly rows="10" aria-labelledby="brief-heading" dir="auto"></textarea>
+    <div class="brief-actions">
+      <button class="button button-light" id="copy-brief" data-copy="copyBrief">კოპირება</button>
+      <form method="dialog"><button class="button brief-download" data-copy="closeBrief">დახურვა</button></form>
+    </div>
+    <p role="status"></p>
+  </dialog>
 
   <footer class="site-footer">
     <div class="shell footer-inner">

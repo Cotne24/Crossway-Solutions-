@@ -45,7 +45,7 @@ const translations = {
     freightLogistics: "საერთაშორისო ლოგისტიკა",
     heroLine1: "სახმელეთო",
     heroLine2: "გადაზიდვები",
-    heroDescription: "თქვენი ტვირთისთვის ვგეგმავთ საერთაშორისო გადაზიდვას და გზაში მისი სტატუსის შესახებ ინფორმაციას გაწვდით.",
+    heroDescription: "პარტნიორ გადამზიდავებთან ერთად ვგეგმავთ სრული მანქანით გადაზიდვას და გზაში ტვირთის სტატუსს გაცნობებთ.",
     scroll: "გადაზიდვის ეტაპები",
     requestHeading: "მოთხოვნის მიღება",
     requestBody: "ვეცნობით ტვირთის მონაცემებს, მარშრუტსა და სასურველ ვადებს.",
@@ -57,7 +57,7 @@ const translations = {
     deliveryBody: "პარტნიორი გადამზიდი ტვირთს მიმღებს შეთანხმებულ ადგილზე აბარებს.",
     shipmentLine1: "გადაზიდვის",
     shipmentLine2: "დაგეგმვა",
-    shipmentDescription: "მიუთითეთ მარშრუტი და მოკლედ აღწერეთ ტვირთი. შემდეგ ჩამოტვირთეთ შევსებული ინფორმაცია და გაუზიარეთ ჩვენს გუნდს.",
+    shipmentDescription: "მიუთითეთ მარშრუტი, ტვირთის სახეობა და წონა. დააკოპირეთ ან ჩამოტვირთეთ მონაცემები და თავად გაუგზავნეთ ჩვენს გუნდს.",
     contactHeading: "დაგვიკავშირდით",
     pickup: "აღების ადგილი",
     delivery: "ჩაბარების ადგილი",
@@ -69,6 +69,12 @@ const translations = {
     cargoHint: "მაგ. კერამიკული ფილები, 21 ტონა",
     timingHint: "მაგ. 15 ივნისი",
     download: "მონაცემების ჩამოტვირთვა",
+    swap: "ადგილების გაცვლა",
+    review: "მონაცემების ნახვა",
+    copyBrief: "კოპირება",
+    closeBrief: "დახურვა",
+    copied: "მონაცემები დაკოპირებულია. ჩასვით შეტყობინებაში და გაუგზავნეთ ჩვენს გუნდს.",
+    manualCopy: "მონიშნული ტექსტი ხელით დააკოპირეთ.",
     briefTitle: "Crossway Solutions | გადაზიდვის მონაცემები",
     briefReady: "გადაზიდვის მონაცემები მზადაა გასაზიარებლად.",
     required: "გთხოვთ, შეავსოთ ეს ველი.",
@@ -118,7 +124,7 @@ const translations = {
     freightLogistics: "International logistics",
     heroLine1: "Road",
     heroLine2: "freight",
-    heroDescription: "We plan your international shipment and keep you informed while your cargo is in transit.",
+    heroDescription: "We arrange full truckloads with partner carriers and keep you updated from pickup to delivery.",
     scroll: "Follow the shipment",
     requestHeading: "Shipment request",
     requestBody: "We review the cargo details, route, and requested timing.",
@@ -130,7 +136,7 @@ const translations = {
     deliveryBody: "The partner carrier hands the cargo over to the consignee at the agreed destination.",
     shipmentLine1: "Plan a",
     shipmentLine2: "shipment",
-    shipmentDescription: "Enter your route and tell us what you’re shipping. Then download a brief you can share with our team.",
+    shipmentDescription: "Include the route, cargo type and weight. Copy or download your brief, then send it to our team. Nothing is sent automatically.",
     contactHeading: "Call our team",
     pickup: "Pickup",
     delivery: "Delivery",
@@ -142,6 +148,12 @@ const translations = {
     cargoHint: "e.g. ceramic tiles, 21 tonnes",
     timingHint: "e.g. June 15",
     download: "Download shipment brief",
+    swap: "Swap locations",
+    review: "Review brief",
+    copyBrief: "Copy brief",
+    closeBrief: "Close",
+    copied: "Copied. Paste the brief into a message and send it to our team.",
+    manualCopy: "Copy the selected text manually.",
     briefTitle: "Crossway Solutions | Shipment brief",
     briefReady: "Your shipment brief is ready to share.",
     required: "Please fill out this field.",
@@ -191,7 +203,7 @@ const translations = {
     freightLogistics: "Международная логистика",
     heroLine1: "Грузовые",
     heroLine2: "перевозки",
-    heroDescription: "Мы планируем международную перевозку вашего груза и сообщаем о её ходе.",
+    heroDescription: "Мы организуем перевозку отдельной машиной с партнёрами и сообщаем о ходе доставки от погрузки до выгрузки.",
     scroll: "Этапы перевозки",
     requestHeading: "Приём заявки",
     requestBody: "Уточняем параметры груза, маршрут и желаемые сроки.",
@@ -203,7 +215,7 @@ const translations = {
     deliveryBody: "Перевозчик-партнёр передаёт груз получателю в согласованном месте.",
     shipmentLine1: "Планирование",
     shipmentLine2: "перевозки",
-    shipmentDescription: "Укажите маршрут и кратко опишите груз. Затем скачайте заявку, чтобы поделиться ею с нашей командой.",
+    shipmentDescription: "Укажите маршрут, вид и вес груза. Скопируйте или скачайте заявку и отправьте её нашей команде. Автоматической отправки нет.",
     contactHeading: "Позвоните нам",
     pickup: "Место погрузки",
     delivery: "Место доставки",
@@ -215,6 +227,12 @@ const translations = {
     cargoHint: "Например, керамическая плитка, 21 тонна",
     timingHint: "Например, 15 июня",
     download: "Скачать данные о перевозке",
+    swap: "Поменять местами",
+    review: "Проверить заявку",
+    copyBrief: "Скопировать",
+    closeBrief: "Закрыть",
+    copied: "Скопировано. Вставьте заявку в сообщение и отправьте нашей команде.",
+    manualCopy: "Скопируйте выделенный текст вручную.",
     briefTitle: "Crossway Solutions | Сводка о перевозке",
     briefReady: "Сводка о перевозке готова к отправке.",
     required: "Заполните это поле.",
@@ -255,7 +273,10 @@ function setLanguage(language) {
   }
 
   const status = document.querySelector("#form-status");
-  if (status.textContent) status.textContent = activeTranslation.briefReady;
+  status.textContent = "";
+  for (const field of document.querySelectorAll("#shipment-form [required]")) {
+    field.setCustomValidity("");
+  }
 }
 
 setLanguage(new URL(window.location.href).searchParams.get("lang"));
